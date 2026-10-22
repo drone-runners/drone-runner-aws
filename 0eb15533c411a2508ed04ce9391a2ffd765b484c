@@ -1,0 +1,236 @@
+app/lehelper/ephemeral.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-128
+app/cloudinit/user_data/ubuntu_ephemeral_egress
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-89
+command/harness/lifecycle/lifecycle.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-135
+app/cloudinit/cloudinit.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 52-56,155-162,326-339
+command/config/config.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 544-549
+  human 550
+app/drivers/ephemeral.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-114
+types/types.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 227-239
+  human 226
+app/cloudinit/user_data/ubuntu_ephemeral
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-50
+app/lehelper/lehelper.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 55-60
+  human 61
+app/drivers/google/driver.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 62,65,531-537,626-628,797,867-880
+  human 63
+app/drivers/provisioner.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 673-678,690
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 128,
+          "added_lines": 128,
+          "deleted_lines": 1,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-128",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/lehelper/ephemeral.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 89,
+          "added_lines": 89,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-89",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/user_data/ubuntu_ephemeral_egress"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 135,
+          "added_lines": 135,
+          "deleted_lines": 1,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-135",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/lifecycle.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 27,
+          "added_lines": 27,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "52-56,155-162,326-339",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/cloudinit.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 6,
+          "added_lines": 6,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "544-549",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "550",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/config/config.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 114,
+          "added_lines": 114,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-114",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ephemeral.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 13,
+          "added_lines": 13,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "227-239",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "226",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "types/types.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 50,
+          "added_lines": 50,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-50",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/user_data/ubuntu_ephemeral"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 6,
+          "added_lines": 6,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "55-60",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "61",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/lehelper/lehelper.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 27,
+          "added_lines": 27,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "62,65,531-537,626-628,797,867-880",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 5,
+          "hash": "human",
+          "lines": "63",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/google/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 7,
+          "added_lines": 10,
+          "deleted_lines": 3,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "673-678,690",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/provisioner.go"
+    }
+  ],
+  "base_commit_sha": "a9d7bbe475d3b009e52529efde2d7847f7bcce31",
+  "branch": "DEL-11038-lifecycle",
+  "commit_sha": "0eb15533c411a2508ed04ce9391a2ffd765b484c",
+  "commit_time": "2026-10-22T21:09:16+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.35",
+  "prompts": {
+    "8f4fb371-2f4e-42b8-b52b-4332f59488a7": {
+      "accepted_lines": 602,
+      "agent_id": {
+        "id": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+        "model": "grok-4.7",
+        "tool": "cursor"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 602,
+      "total_deletions": 5
+    },
+    "human": {
+      "accepted_lines": 4,
+      "agent_id": null,
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 4,
+      "total_deletions": 5
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
