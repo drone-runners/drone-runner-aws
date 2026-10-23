@@ -1,0 +1,341 @@
+app/lehelper/ephemeral.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 15-22
+  human 23
+app/cloudinit/user_data/mac_ephemeral
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-18
+app/cloudinit/user_data/nomad_linux_ephemeral
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-18
+app/drivers/ankabuild/driver.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 123-129
+  human 123-124,126
+app/drivers/nomad/mac_virtualizer.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 56,116,134,295,390-447
+  human 56,116,134,248-271,273-292,339,434
+app/drivers/nomad/linux_virtualizer.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 44-47,53-60,257-260,290
+  human 44,50-51,248,278
+app/drivers/ephemeral.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 17-20,65,71-74
+  human 61,67-68
+app/cloudinit/user_data/windows_ephemeral
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-21
+app/cloudinit/cloudinit.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 163-173,338-340,342-352,354-363
+  human 174
+app/drivers/nomad/driver.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 196-205
+  human 196
+app/drivers/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 71,74,77
+  human 71,74,77
+app/drivers/nomad/mac_virtualizer_script_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 263
+  human 263
+app/cloudinit/user_data/ubuntu_ephemeral
+  human 2,11,35-38
+app/cloudinit/user_data/ubuntu_ephemeral_egress
+  human 2,12,48-51
+app/lehelper/ephemeral_test.go
+  human 164-174
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 8,
+          "added_lines": 8,
+          "deleted_lines": 2,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "15-22",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "23",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/lehelper/ephemeral.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 18,
+          "added_lines": 18,
+          "deleted_lines": 6,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-18",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/user_data/mac_ephemeral"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 18,
+          "added_lines": 18,
+          "deleted_lines": 6,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-18",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/user_data/nomad_linux_ephemeral"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 7,
+          "added_lines": 7,
+          "deleted_lines": 2,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "123-129",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 3,
+          "hash": "human",
+          "lines": "123-124,126",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ankabuild/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 62,
+          "added_lines": 62,
+          "deleted_lines": 20,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "56,116,134,295,390-447",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 49,
+          "hash": "human",
+          "lines": "56,116,134,248-271,273-292,339,434",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/nomad/mac_virtualizer.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 17,
+          "added_lines": 17,
+          "deleted_lines": 5,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "44-47,53-60,257-260,290",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 5,
+          "hash": "human",
+          "lines": "44,50-51,248,278",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/nomad/linux_virtualizer.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 9,
+          "added_lines": 9,
+          "deleted_lines": 3,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "17-20,65,71-74",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 3,
+          "hash": "human",
+          "lines": "61,67-68",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ephemeral.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 21,
+          "added_lines": 21,
+          "deleted_lines": 7,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-21",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/user_data/windows_ephemeral"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 35,
+          "added_lines": 35,
+          "deleted_lines": 11,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "163-173,338-340,342-352,354-363",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 5,
+          "hash": "human",
+          "lines": "174",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/cloudinit.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 10,
+          "added_lines": 10,
+          "deleted_lines": 3,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "196-205",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 1,
+          "hash": "human",
+          "lines": "196",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/nomad/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 3,
+          "added_lines": 3,
+          "deleted_lines": 1,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "71,74,77",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 3,
+          "hash": "human",
+          "lines": "71,74,77",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ephemeral_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 4,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "263",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 1,
+          "hash": "human",
+          "lines": "263",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/nomad/mac_virtualizer_script_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 6,
+          "hash": "human",
+          "lines": "2,11,35-38",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/user_data/ubuntu_ephemeral"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 6,
+          "hash": "human",
+          "lines": "2,12,48-51",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/user_data/ubuntu_ephemeral_egress"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 11,
+          "hash": "human",
+          "lines": "164-174",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/lehelper/ephemeral_test.go"
+    }
+  ],
+  "base_commit_sha": "59b7fdd7343aaca85c49c95f680cb7d2478a44d2",
+  "branch": "DEL-11038-lifecycle",
+  "commit_sha": "001dfa9e64d074fe1c862c78da1aca1dffbf8b3c",
+  "commit_time": "2026-10-23T23:18:53+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.35",
+  "prompts": {
+    "8f4fb371-2f4e-42b8-b52b-4332f59488a7": {
+      "accepted_lines": 209,
+      "agent_id": {
+        "id": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+        "model": "grok-4.7",
+        "tool": "cursor"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 209,
+      "total_deletions": 70
+    },
+    "human": {
+      "accepted_lines": 2,
+      "agent_id": null,
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 2,
+      "total_deletions": 93
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
