@@ -1,0 +1,87 @@
+command/harness/lifecycle/lifecycle_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-203
+app/drivers/google/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-57
+app/drivers/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-201
+app/lehelper/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-276
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 203,
+          "added_lines": 203,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-203",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/lifecycle_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 57,
+          "added_lines": 57,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-57",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/google/ephemeral_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 201,
+          "added_lines": 201,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-201",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ephemeral_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 276,
+          "added_lines": 276,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-276",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/lehelper/ephemeral_test.go"
+    }
+  ],
+  "base_commit_sha": "0eb15533c411a2508ed04ce9391a2ffd765b484c",
+  "branch": "DEL-11038-lifecycle",
+  "commit_sha": "9413f99390e86f2e2b7270f8216980322a939220",
+  "commit_time": "2026-10-23T19:40:28+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.35",
+  "prompts": {
+    "8f4fb371-2f4e-42b8-b52b-4332f59488a7": {
+      "accepted_lines": 737,
+      "agent_id": {
+        "id": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+        "model": "claude-sonnet-5-5",
+        "tool": "cursor"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 737,
+      "total_deletions": 0
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
