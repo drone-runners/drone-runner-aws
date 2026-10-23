@@ -1,0 +1,45 @@
+app/drivers/ankabuild/driver.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 123-129
+app/drivers/nomad/mac_virtualizer.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 56,116,134,295,390-447
+app/drivers/nomad/driver.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 196-205
+app/drivers/nomad/linux_virtualizer.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 44-47,53-60,257-260,290
+app/drivers/ephemeral.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 17-20,65,71-74
+app/cloudinit/user_data/mac_ephemeral
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-18
+app/drivers/nomad/mac_virtualizer_script_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 263
+app/lehelper/ephemeral.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 15-22
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 23
+app/cloudinit/user_data/windows_ephemeral
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-21
+app/drivers/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 71,74,77
+app/cloudinit/cloudinit.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 163-174,338-340,342-352,354-363
+app/cloudinit/user_data/nomad_linux_ephemeral
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-18
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "001dfa9e64d074fe1c862c78da1aca1dffbf8b3c",
+  "prompts": {
+    "6ee6531bef277764": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+        "model": "grok-4.7"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "total_additions": 209,
+      "total_deletions": 94,
+      "accepted_lines": 0,
+      "overriden_lines": 0
+    }
+  }
+}
