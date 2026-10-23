@@ -1,0 +1,127 @@
+command/harness/lifecycle/lifecycle.go
+  human 56,112
+app/drivers/digitalocean/ephemeral_test.go
+  human 1-132
+app/drivers/azure/ephemeral_test.go
+  human 1-32
+app/drivers/amazon/ephemeral_test.go
+  human 1-90
+command/harness/lifecycle/lifecycle_test.go
+  human 27,30-35,132-149
+app/drivers/amazon/driver.go
+  human 440-443
+app/drivers/ephemeral_test.go
+  human 181-209
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 2,
+          "added_lines": 2,
+          "deleted_lines": 2,
+          "hash": "human",
+          "lines": "56,112",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/lifecycle.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 132,
+          "added_lines": 132,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "1-132",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/digitalocean/ephemeral_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 32,
+          "added_lines": 32,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "1-32",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/azure/ephemeral_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 90,
+          "added_lines": 90,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "1-90",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/amazon/ephemeral_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 25,
+          "added_lines": 25,
+          "deleted_lines": 1,
+          "hash": "human",
+          "lines": "27,30-35,132-149",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/lifecycle_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 4,
+          "added_lines": 4,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "440-443",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/amazon/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 29,
+          "added_lines": 29,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "181-209",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ephemeral_test.go"
+    }
+  ],
+  "base_commit_sha": "efd306b3e0fb0d9c44ac8baabef758a8a0df1f90",
+  "branch": "DEL-11038-lifecycle",
+  "commit_sha": "59b7fdd7343aaca85c49c95f680cb7d2478a44d2",
+  "commit_type": "commit_amend",
+  "harness_aidlc_version": "1.4.35",
+  "prompts": {
+    "human": {
+      "accepted_lines": 314,
+      "agent_id": null,
+      "human_author": null,
+      "overriden_lines": 0,
+      "total_additions": 314,
+      "total_deletions": 3
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
