@@ -1,0 +1,167 @@
+app/drivers/amazon/driver.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 440-443
+app/drivers/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 181-208
+  human 209
+app/drivers/digitalocean/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-132
+command/harness/lifecycle/lifecycle_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 27,30-34,132-149
+  human 35
+app/drivers/amazon/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-90
+command/harness/lifecycle/lifecycle.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 56,112
+  human 56,112
+app/drivers/azure/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-32
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 4,
+          "added_lines": 4,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "440-443",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/amazon/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 28,
+          "added_lines": 28,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "181-208",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "209",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ephemeral_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 132,
+          "added_lines": 132,
+          "deleted_lines": 1,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-132",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/digitalocean/ephemeral_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 24,
+          "added_lines": 24,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "27,30-34,132-149",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 1,
+          "hash": "human",
+          "lines": "35",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/lifecycle_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 90,
+          "added_lines": 90,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-90",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/amazon/ephemeral_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 2,
+          "added_lines": 2,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "56,112",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 2,
+          "hash": "human",
+          "lines": "56,112",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/lifecycle.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 32,
+          "added_lines": 32,
+          "deleted_lines": 2,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-32",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/azure/ephemeral_test.go"
+    }
+  ],
+  "base_commit_sha": "16f65c296108886bdf3684aa2b79aaf06c5eea34",
+  "branch": "DEL-11038-lifecycle",
+  "commit_sha": "af1241224b63119d2eb7e5b20af36bc491f09b52",
+  "commit_time": "2026-10-23T21:26:23+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.35",
+  "prompts": {
+    "8f4fb371-2f4e-42b8-b52b-4332f59488a7": {
+      "accepted_lines": 312,
+      "agent_id": {
+        "id": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+        "model": "grok-4.7",
+        "tool": "cursor"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 312,
+      "total_deletions": 3
+    },
+    "human": {
+      "accepted_lines": 2,
+      "agent_id": null,
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 2,
+      "total_deletions": 3
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
