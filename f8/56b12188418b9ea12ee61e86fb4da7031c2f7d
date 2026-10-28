@@ -1,0 +1,34 @@
+app/drivers/amazon/driver.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 428-450,653-654
+app/drivers/ephemeral.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 55-56
+app/drivers/ephemeral_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 99-100,109-119,121-138,140-153,155-189,207-208
+app/drivers/azure/driver.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 138-228,246,261,273-275,277-279
+command/harness/lifecycle/lifecycle_test.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 60-61,177,195,205,211,220
+command/harness/lifecycle/lifecycle.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 58-62,116,120
+app/drivers/nomad/mac_virtualizer.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 294-297
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f856b12188418b9ea12ee61e86fb4da7031c2f7d",
+  "prompts": {
+    "6ee6531bef277764": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+        "model": "grok-4.7"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "total_additions": 226,
+      "total_deletions": 196,
+      "accepted_lines": 0,
+      "overriden_lines": 0
+    }
+  }
+}
