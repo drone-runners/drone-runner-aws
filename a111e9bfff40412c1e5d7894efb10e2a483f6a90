@@ -1,0 +1,42 @@
+command/harness/lifecycle/lifecycle.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 54,112
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 2,
+          "added_lines": 2,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "54,112",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/lifecycle.go"
+    }
+  ],
+  "base_commit_sha": "f856b12188418b9ea12ee61e86fb4da7031c2f7d",
+  "branch": "DEL-11038-lifecycle",
+  "commit_sha": "a111e9bfff40412c1e5d7894efb10e2a483f6a90",
+  "commit_time": "2026-11-02T23:16:42+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.35",
+  "prompts": {
+    "8f4fb371-2f4e-42b8-b52b-4332f59488a7": {
+      "accepted_lines": 2,
+      "agent_id": {
+        "id": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+        "model": "grok-4.7",
+        "tool": "cursor"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 2,
+      "total_deletions": 0
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
