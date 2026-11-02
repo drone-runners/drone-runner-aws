@@ -1,0 +1,104 @@
+tmp_ephemeral_try/main.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-173
+tmp_ephemeral_try/pool_del_play.yaml
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 1-2,4-21
+  h_16d1d38003f54d 3
+command/harness/lifecycle/lifecycle.go
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 54,112
+tmp_ephemeral_try/qa_runner.env
+  h_16d1d38003f54d 1-2,4-12
+  8f4fb371-2f4e-42b8-b52b-4332f59488a7 3
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 173,
+          "added_lines": 173,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-173",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "tmp_ephemeral_try/main.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 20,
+          "added_lines": 20,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "1-2,4-21",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "h_16d1d38003f54d",
+          "lines": "3",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "tmp_ephemeral_try/pool_del_play.yaml"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 2,
+          "added_lines": 2,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "54,112",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/lifecycle.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 11,
+          "added_lines": 11,
+          "deleted_lines": 0,
+          "hash": "h_16d1d38003f54d",
+          "lines": "1-2,4-12",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+          "lines": "3",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "tmp_ephemeral_try/qa_runner.env"
+    }
+  ],
+  "base_commit_sha": "f856b12188418b9ea12ee61e86fb4da7031c2f7d",
+  "branch": "DEL-11038-lifecycle",
+  "commit_sha": "614d644a199a18195bb15bfb4c02fb746d7891db",
+  "commit_type": "commit_amend",
+  "harness_aidlc_version": "1.4.35",
+  "prompts": {
+    "8f4fb371-2f4e-42b8-b52b-4332f59488a7": {
+      "accepted_lines": 196,
+      "agent_id": {
+        "id": "8f4fb371-2f4e-42b8-b52b-4332f59488a7",
+        "model": "grok-4.7",
+        "tool": "cursor"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 196,
+      "total_deletions": 0
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
