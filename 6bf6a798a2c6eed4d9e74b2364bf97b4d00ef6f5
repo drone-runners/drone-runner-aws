@@ -1,0 +1,94 @@
+app/cloudinit/user_data/mac_ephemeral
+  6a0f4e16-6c37-4eed-91f0-f93c46256ceb 18-34
+app/cloudinit/user_data/windows_ephemeral
+  6a0f4e16-6c37-4eed-91f0-f93c46256ceb 20-28
+app/drivers/ephemeral.go
+  human 52
+command/harness/lifecycle/lifecycle.go
+  human 57
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 17,
+          "added_lines": 17,
+          "deleted_lines": 1,
+          "hash": "6a0f4e16-6c37-4eed-91f0-f93c46256ceb",
+          "lines": "18-34",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/user_data/mac_ephemeral"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 9,
+          "added_lines": 9,
+          "deleted_lines": 1,
+          "hash": "6a0f4e16-6c37-4eed-91f0-f93c46256ceb",
+          "lines": "20-28",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/cloudinit/user_data/windows_ephemeral"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 1,
+          "hash": "human",
+          "lines": "52",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ephemeral.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 1,
+          "hash": "human",
+          "lines": "57",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/lifecycle.go"
+    }
+  ],
+  "base_commit_sha": "2d54f66734edca81a8d8b332cf8af18083d03beb",
+  "branch": "DEL-11038-lifecycle",
+  "commit_sha": "6bf6a798a2c6eed4d9e74b2364bf97b4d00ef6f5",
+  "commit_type": "commit_amend",
+  "harness_aidlc_version": "1.4.35",
+  "prompts": {
+    "6a0f4e16-6c37-4eed-91f0-f93c46256ceb": {
+      "accepted_lines": 26,
+      "agent_id": {
+        "id": "6a0f4e16-6c37-4eed-91f0-f93c46256ceb",
+        "model": "grok-4.7",
+        "tool": "cursor"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 26,
+      "total_deletions": 2
+    },
+    "human": {
+      "accepted_lines": 2,
+      "agent_id": null,
+      "human_author": null,
+      "overriden_lines": 0,
+      "total_additions": 2,
+      "total_deletions": 2
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
