@@ -38,6 +38,7 @@ type VMService struct {
 	mockTimeoutSecs  int
 	fallbackPoolIDs  []string
 	egressProxy      config.EgressProxy
+	telemetry        *TelemetrySettings
 }
 
 // VMServiceConfig holds configuration for creating a VMService.
@@ -53,6 +54,8 @@ type VMServiceConfig struct {
 	MockTimeoutSecs          int
 	FallbackPoolIDs          []string
 	EgressProxy              config.EgressProxy
+	// Telemetry configures lite-engine health telemetry; nil disables it.
+	Telemetry *TelemetrySettings
 }
 
 // NewVMService creates a new VMService with the provided configuration.
@@ -69,6 +72,7 @@ func NewVMService(cfg *VMServiceConfig) *VMService {
 		mockTimeoutSecs:          cfg.MockTimeoutSecs,
 		fallbackPoolIDs:          cfg.FallbackPoolIDs,
 		egressProxy:              cfg.EgressProxy,
+		telemetry:                cfg.Telemetry,
 	}
 }
 
@@ -87,6 +91,11 @@ func NewVMServiceFromRunner(r *Runner) *VMService {
 		mockTimeoutSecs:  r.Config.LiteEngine.MockStepTimeoutSecs,
 		fallbackPoolIDs:  r.Config.Settings.FallbackPoolIDs,
 		egressProxy:      r.Config.Egress.Proxy,
+		telemetry: &TelemetrySettings{
+			Enabled:     r.Config.LiteEngine.TelemetryEnabled,
+			Endpoint:    r.Config.LiteEngine.TelemetryEndpoint,
+			MetricsVMID: r.Config.LiteEngine.TelemetryMetricsVMID,
+		},
 	}
 }
 
@@ -113,6 +122,7 @@ func (s *VMService) Setup(ctx context.Context, req *SetupVMRequest) (*SetupVMRes
 		s.metrics,
 		s.fallbackPoolIDs,
 		s.egressProxy.NoProxy,
+		s.telemetry,
 	)
 }
 

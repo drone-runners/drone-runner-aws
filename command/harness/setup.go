@@ -77,6 +77,7 @@ func HandleSetup(
 	metrics *metric.Metrics,
 	envFallbackPoolIDs []string,
 	noProxy string,
+	telemetry *TelemetrySettings,
 ) (*SetupVMResponse, string, error) {
 	initStartTime := time.Now()
 	stageRuntimeID := r.ID
@@ -191,7 +192,9 @@ func HandleSetup(
 		pool := targetPool(p, scope, r.SetupRequest.LogConfig.AccountID, poolMapByAccount)
 		internalLogr.WithField("pool_id", pool).Traceln("starting the setup process")
 		_, _, poolDriver := poolManager.Inspect(p)
-		instance, warmed, hibernated, variantID, poolErr = handleSetup(ctx, logr, internalLogr, r, runnerName, enableMock, mockTimeout, poolManager, pool, owner, capacity, noProxy, metrics, scope)
+		instance, warmed, hibernated, variantID, poolErr = handleSetup(
+			ctx, logr, internalLogr, r, runnerName, enableMock, mockTimeout, poolManager, pool, owner, capacity, noProxy, telemetry, metrics, scope,
+		)
 		setupTime = time.Since(st)
 		metrics.WaitDurationCount.WithLabelValues(
 			pool,
@@ -457,6 +460,7 @@ func handleSetup(
 	owner string,
 	reservedCapacity *types.CapacityReservation,
 	noProxy string,
+	telemetry *TelemetrySettings,
 	metrics *metric.Metrics,
 	scope *types.ClaimScope,
 ) (
@@ -658,6 +662,10 @@ func handleSetup(
 		r.Volumes = appendEgressCAVolume(r.Volumes, instance.Platform.OS)
 		r.SetupRequest.EgressPolicy = mergeEgressPolicy(r.SetupRequest.EgressPolicy, instance.ProxyURL, noProxy)
 	}
+
+	// The runner is authoritative for lite-engine telemetry: replace (or clear)
+	// whatever the caller sent.
+	r.SetupRequest.Telemetry = telemetry.setupConfig(poolManager.IsHosted(), pool, initZone)
 
 	setupErr := runSetupPhase(ctx, client, &r.SetupRequest, poolManager.GetSetupTimeout(), metrics, pool, initZone, initVMType, initSource)
 	if setupErr != nil {

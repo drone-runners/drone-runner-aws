@@ -54,6 +54,7 @@ type fakeIManager struct {
 	provisionOwners      []string
 	provisionPoolFunc    func(pool string) (*types.CapacityReservation, error)
 	instanceTags         map[string]string
+	hosted               bool
 }
 
 //nolint:gocritic // unnamed results mirror drivers.InstanceProvisioner's Provision signature
@@ -152,7 +153,7 @@ func (f *fakeIManager) GetCapacityReservationStore() store.CapacityReservationSt
 
 func (f *fakeIManager) GetTLSServerName() string            { return "test-server" }
 func (f *fakeIManager) IsDistributed() bool                 { return false }
-func (f *fakeIManager) IsHosted() bool                      { return false }
+func (f *fakeIManager) IsHosted() bool                      { return f.hosted }
 func (f *fakeIManager) GetRunnerConfig() types.RunnerConfig { return types.RunnerConfig{} }
 func (f *fakeIManager) GetSetupTimeout() time.Duration      { return time.Minute }
 func (f *fakeIManager) GetStartStepTimeout() time.Duration  { return time.Minute }
@@ -181,7 +182,7 @@ func TestHandleSetup_PoolNotFound_RecordsInitAttempt(t *testing.T) {
 	metrics := newTestInitMetrics()
 
 	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
-		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", metrics, nil)
+		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
 
 	require.Error(t, err)
 	assert.InDelta(t, 1, testutil.ToFloat64(metrics.VMInitAttemptsCount.WithLabelValues(
@@ -199,7 +200,7 @@ func TestHandleSetup_PoolExhausted_RecordsPoolExhaustedReason(t *testing.T) {
 	metrics := newTestInitMetrics()
 
 	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
-		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", metrics, nil)
+		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
 
 	require.Error(t, err)
 	assert.InDelta(t, 1, testutil.ToFloat64(metrics.VMInitAttemptsCount.WithLabelValues(
@@ -218,7 +219,7 @@ func TestHandleSetup_CloudCreateFailed_RecordsCloudCreateFailedReason(t *testing
 	metrics := newTestInitMetrics()
 
 	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
-		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", metrics, nil)
+		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
 
 	require.Error(t, err)
 	assert.InDelta(t, 1, testutil.ToFloat64(metrics.VMInitAttemptsCount.WithLabelValues(
@@ -240,7 +241,7 @@ func TestHandleSetup_ResumeFailed_RecordsResumeFailedReason(t *testing.T) {
 	metrics := newTestInitMetrics()
 
 	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
-		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", metrics, nil)
+		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
 
 	require.Error(t, err)
 	// Note: cleanUpInstanceFn runs in a fire-and-forget goroutine (`go cleanUpInstanceFn(...)`),
@@ -265,7 +266,7 @@ func TestHandleSetup_StateFailed_RecordsStateFailedReason(t *testing.T) {
 	metrics := newTestInitMetrics()
 
 	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
-		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", metrics, nil)
+		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
 
 	require.Error(t, err)
 	assert.InDelta(t, 1, testutil.ToFloat64(metrics.VMInitAttemptsCount.WithLabelValues(
@@ -290,7 +291,7 @@ func TestHandleSetup_ClaimFromAnotherPool(t *testing.T) {
 	scope := &types.ClaimScope{Pools: []string{"pool1"}, Platform: types.Platform{OS: "linux", Arch: "amd64"}}
 
 	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
-		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", metrics, scope)
+		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, scope)
 
 	require.Error(t, err)
 	assert.Same(t, scope, poolManager.provisionParams.Claim)
