@@ -568,10 +568,17 @@ type EnvConfig struct {
 	}
 
 	LiteEngine struct {
-		Path                string `envconfig:"DRONE_LITE_ENGINE_PATH" default:"https://github.com/harness/lite-engine/releases/download/v0.5.218/"`
-		FallbackPath        string `envconfig:"DRONE_LITE_ENGINE_FALLBACK_PATH" default:"https://app.harness.io/storage/harness-download/harness-ti/harness-lite-engine/v0.5.218/"`
+		Path                string `envconfig:"DRONE_LITE_ENGINE_PATH" default:"https://github.com/harness/lite-engine/releases/download/v0.5.224/"`
+		FallbackPath        string `envconfig:"DRONE_LITE_ENGINE_FALLBACK_PATH" default:"https://app.harness.io/storage/harness-download/harness-ti/harness-lite-engine/v0.5.224/"`
 		EnableMock          bool   `envconfig:"DRONE_LITE_ENGINE_ENABLE_MOCK"`
 		MockStepTimeoutSecs int    `envconfig:"DRONE_LITE_ENGINE_MOCK_STEP_TIMEOUT_SECS" default:"120"`
+
+		// Telemetry lets lite-engine push its own health telemetry (OTLP) to a
+		// collector. It is only sent for hosted pools and is off by default.
+		// The settings travel to the VM in the setup request, not its environment.
+		TelemetryEnabled     bool   `envconfig:"DRONE_LITE_ENGINE_TELEMETRY_ENABLED"`
+		TelemetryEndpoint    string `envconfig:"DRONE_LITE_ENGINE_TELEMETRY_ENDPOINT"`
+		TelemetryMetricsVMID bool   `envconfig:"DRONE_LITE_ENGINE_TELEMETRY_METRICS_VM_ID"`
 	}
 
 	// Delegate is the ephemeral in-VM delegate binary. There is no default:

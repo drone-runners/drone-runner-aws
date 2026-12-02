@@ -48,7 +48,7 @@ func TestHandleSetup_FreeOwnerTagsGCPInstanceWithRealAccountID(t *testing.T) {
 	req.Context = Context{AccountID: "Acc-AbC123", IsFreeAccount: true}
 
 	_, _, _, _, _ = handleSetup(context.Background(), discardLogr(), discardLogr(), req, //nolint:dogsled
-		"runner", true, 1, poolManager, "pool1", types.FreeAccountID, nil, "", newTestInitMetrics(), nil)
+		"runner", true, 1, poolManager, "pool1", types.FreeAccountID, nil, "", nil, newTestInitMetrics(), nil)
 
 	assert.Equal(t, []string{types.FreeAccountID}, poolManager.provisionOwners, "routing owner stays free")
 	assert.Equal(t, "Acc-AbC123", poolManager.instanceTags[harnessAccountIDMetadataKey])
