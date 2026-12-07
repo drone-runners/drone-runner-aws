@@ -524,8 +524,11 @@ func handleSetup(
 		provisionParams.Zones = []string{r.Zone}
 	}
 
+	provisionCtx, provisionCancel := context.WithTimeout(ctx, poolManager.GetProvisionTimeout())
+	defer provisionCancel()
+
 	instance, _, warmed, variantID, err = poolManager.Provision(
-		ctx,
+		provisionCtx,
 		pool,
 		poolManager.GetTLSServerName(),
 		owner,
@@ -614,7 +617,10 @@ func handleSetup(
 			metrics.RecordVMResumeToReadyDuration(pool, resumeZone, resumeVMType, outcome, time.Since(resumeToReadyStart))
 		}()
 
-		instance, err = poolManager.StartInstance(ctx, pool, instance.ID, &r.InstanceInfo)
+		startCtx, startCancel := context.WithTimeout(ctx, poolManager.GetProvisionTimeout())
+		defer startCancel()
+
+		instance, err = poolManager.StartInstance(startCtx, pool, instance.ID, &r.InstanceInfo)
 		if err != nil {
 			go cleanUpInstanceFn(false)
 			initFailureReason = InitReasonResumeFailed
