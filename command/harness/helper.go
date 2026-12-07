@@ -81,6 +81,16 @@ func mergeEgressPolicy(existing *leapi.EgressPolicy, proxyURL, noProxy string) *
 	}
 }
 
+// stepProxyFor returns the proxy URL a step's env should carry. Without credentials the
+// URL is rejected by the fleet proxy, and it would replace the setup-time proxy env that
+// lite-engine already applied, so an empty string is returned and the setup path keeps it.
+func stepProxyFor(merged *leapi.EgressPolicy) string {
+	if merged == nil || merged.Username == "" || merged.Password == "" {
+		return ""
+	}
+	return buildProxyURL(merged.Username, merged.Password, merged.ProxyURL)
+}
+
 // buildProxyURL embeds credentials into the proxy URL using net/url so that
 // special characters (@ : % $ etc.) in credentials are percent-encoded correctly.
 // Bare URLs without a scheme are treated as http://.

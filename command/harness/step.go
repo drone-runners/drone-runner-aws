@@ -126,7 +126,7 @@ func HandleStep(ctx context.Context,
 		merged := mergeEgressPolicy(r.StartStepRequest.EgressPolicy, proxyURL, egressProxy.NoProxy)
 		if merged != nil {
 			r.StartStepRequest.EgressPolicy = merged
-			configureEgressStep(r, inst.Platform.OS, buildProxyURL(merged.Username, merged.Password, merged.ProxyURL), merged.NoProxy, egressProxy)
+			configureEgressStep(r, inst.Platform.OS, stepProxyFor(merged), merged.NoProxy, egressProxy)
 		} else {
 			configureEgressStep(r, inst.Platform.OS, proxyURL, egressProxy.NoProxy, egressProxy)
 		}

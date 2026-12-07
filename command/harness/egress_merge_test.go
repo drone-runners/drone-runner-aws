@@ -45,3 +45,31 @@ func TestMergeEgressPolicyKeepsTheSidecarFlag(t *testing.T) {
 		})
 	}
 }
+
+// A step without credentials must not get a proxy URL in its env: it would be rejected by
+// the fleet proxy and would replace the setup-time proxy env. Credentialed steps keep it.
+func TestStepProxyForRequiresCredentials(t *testing.T) {
+	const proxy = "http://172.16.0.11:3128"
+	tests := []struct {
+		name   string
+		policy *leapi.EgressPolicy
+		want   string
+	}{
+		{name: "nil policy", policy: nil, want: ""},
+		{name: "no credentials", policy: &leapi.EgressPolicy{ProxyURL: proxy}, want: ""},
+		{name: "username only", policy: &leapi.EgressPolicy{ProxyURL: proxy, Username: "u"}, want: ""},
+		{name: "password only", policy: &leapi.EgressPolicy{ProxyURL: proxy, Password: "p"}, want: ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := stepProxyFor(tt.policy); got != tt.want {
+				t.Fatalf("stepProxyFor() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+
+	got := stepProxyFor(&leapi.EgressPolicy{ProxyURL: proxy, Username: "user|a", Password: "pw"})
+	if got == "" || got == proxy {
+		t.Fatalf("credentialed step should get an authenticated proxy URL, got %q", got)
+	}
+}
