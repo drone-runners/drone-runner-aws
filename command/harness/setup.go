@@ -524,7 +524,10 @@ func handleSetup(
 		provisionParams.Zones = []string{r.Zone}
 	}
 
-	provisionCtx, provisionCancel := context.WithTimeout(ctx, poolManager.GetProvisionTimeout())
+	provisionTimeout := poolManager.GetProvisionTimeout()
+	internalLogr.WithField("pool_id", pool).Infof("provision timeout set to %s", provisionTimeout)
+
+	provisionCtx, provisionCancel := context.WithTimeout(ctx, provisionTimeout)
 	defer provisionCancel()
 
 	instance, _, warmed, variantID, err = poolManager.Provision(
@@ -542,6 +545,9 @@ func handleSetup(
 		false,
 	)
 	if err != nil {
+		if provisionCtx.Err() == context.DeadlineExceeded {
+			internalLogr.WithField("pool_id", pool).Warnf("provision timed out after %s", provisionTimeout)
+		}
 		initFailureReason = classifyProvisionReason(err)
 		return nil, false, false, variantID, fmt.Errorf("failed to provision instance: %w", err)
 	}
@@ -622,6 +628,9 @@ func handleSetup(
 
 		instance, err = poolManager.StartInstance(startCtx, pool, instance.ID, &r.InstanceInfo)
 		if err != nil {
+			if startCtx.Err() == context.DeadlineExceeded {
+				ilog.Warnf("start instance timed out after %s", provisionTimeout)
+			}
 			go cleanUpInstanceFn(false)
 			initFailureReason = InitReasonResumeFailed
 			return nil, false, false, variantID, fmt.Errorf("failed to start the instance up: %w", err)
