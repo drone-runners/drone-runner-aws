@@ -306,7 +306,7 @@ func TestRefreshClaimIdentityLabelsAsync(t *testing.T) {
 	select {
 	case got := <-calls:
 		if got.ctxErr != nil {
-			t.Errorf("label write ran on a cancelled context: %v", got.ctxErr)
+			t.Errorf("label write ran on a canceled context: %v", got.ctxErr)
 		}
 		if got.inst == inst || got.inst.ID != inst.ID {
 			t.Errorf("expected a copy of instance %q, got %v", inst.ID, got.inst)
