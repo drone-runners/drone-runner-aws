@@ -279,3 +279,42 @@ func TestRefreshClaimIdentityLabels(t *testing.T) {
 		refreshClaimIdentityLabels(context.Background(), pool, inst, setupParams, int64(3600))
 	})
 }
+
+func TestRefreshClaimIdentityLabelsAsync(t *testing.T) {
+	setupParams := &types.SetupInstanceParams{AccountID: "Acc-AbC123", StageRuntimeID: "StAgE-1"}
+	inst := &types.Instance{ID: "inst-1"}
+
+	type call struct {
+		inst   *types.Instance
+		labels map[string]string
+		ctxErr error
+	}
+	calls := make(chan call, 1)
+	mock := &flexibleMockDriver{
+		SetLabelsFunc: func(ctx context.Context, i *types.Instance, labels map[string]string) error {
+			calls <- call{inst: i, labels: labels, ctxErr: ctx.Err()}
+			return errors.New("boom")
+		},
+	}
+	pool := &poolEntry{Pool: Pool{Driver: mock}}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	refreshClaimIdentityLabelsAsync(ctx, pool, inst, setupParams, int64(3600))
+	setupParams.StageRuntimeID = "changed-after-return"
+
+	select {
+	case got := <-calls:
+		if got.ctxErr != nil {
+			t.Errorf("label write ran on a cancelled context: %v", got.ctxErr)
+		}
+		if got.inst == inst || got.inst.ID != inst.ID {
+			t.Errorf("expected a copy of instance %q, got %v", inst.ID, got.inst)
+		}
+		if got.labels[LabelStageExecutionID] != "stage-1" {
+			t.Errorf("label %q: got %q, want %q", LabelStageExecutionID, got.labels[LabelStageExecutionID], "stage-1")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("expected SetLabels to be called asynchronously")
+	}
+}

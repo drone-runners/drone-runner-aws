@@ -624,7 +624,8 @@ func handleSetup(
 		hibernated = true
 	}
 
-	client, err := tagAndConnectInstance(ctx, poolManager, instance, pool, stageRuntimeID, GetAccountID(&r.Context, r.Tags), r.Tags, enableMock, mockTimeout)
+	asyncTags := poolManager.IsDistributed() && warmed
+	client, err := tagAndConnectInstance(ctx, poolManager, instance, pool, stageRuntimeID, GetAccountID(&r.Context, r.Tags), r.Tags, asyncTags, enableMock, mockTimeout)
 	if err != nil {
 		go cleanUpInstanceFn(false)
 		initFailureReason = InitReasonStateFailed

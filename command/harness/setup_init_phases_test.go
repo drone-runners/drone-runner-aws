@@ -2,7 +2,9 @@ package harness
 
 import (
 	"context"
+	"errors"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -28,13 +30,44 @@ func TestTagAndConnectInstance_HarnessAccountIDMetadata(t *testing.T) {
 			tags := map[string]string{"team": "ci"}
 
 			_, err := tagAndConnectInstance(context.Background(), poolManager, &types.Instance{Provider: tc.provider},
-				"pool1", "stage1", tc.accountID, tags, true, 1)
+				"pool1", "stage1", tc.accountID, tags, false, true, 1)
 
 			require.NoError(t, err)
 			assert.Equal(t, tc.want, poolManager.instanceTags)
 			assert.Equal(t, map[string]string{"team": "ci"}, tags, "the caller's tags are not modified")
 		})
 	}
+}
+
+func TestTagAndConnectInstance_Tags(t *testing.T) {
+	tagErr := errors.New("set metadata failed")
+
+	t.Run("sync tag failure fails the call", func(t *testing.T) {
+		poolManager := &fakeIManager{setInstanceTagsErr: tagErr}
+
+		_, err := tagAndConnectInstance(context.Background(), poolManager, &types.Instance{Provider: types.Google},
+			"pool1", "stage1", "acc1", map[string]string{"team": "ci"}, false, true, 1)
+
+		require.ErrorIs(t, err, tagErr)
+	})
+
+	t.Run("async tags are written in the background and a failure is ignored", func(t *testing.T) {
+		poolManager := &fakeIManager{setInstanceTagsErr: tagErr, tagsSet: make(chan map[string]string, 1)}
+		ctx, cancel := context.WithCancel(context.Background())
+
+		client, err := tagAndConnectInstance(ctx, poolManager, &types.Instance{ID: "inst-1", Provider: types.Google},
+			"pool1", "stage1", "acc1", map[string]string{"team": "ci"}, true, true, 1)
+		cancel()
+
+		require.NoError(t, err)
+		require.NotNil(t, client)
+		select {
+		case got := <-poolManager.tagsSet:
+			assert.Equal(t, map[string]string{"team": "ci", harnessAccountIDMetadataKey: "acc1"}, got)
+		case <-time.After(5 * time.Second):
+			t.Fatal("expected tags to be set asynchronously")
+		}
+	})
 }
 
 func TestHandleSetup_FreeOwnerTagsGCPInstanceWithRealAccountID(t *testing.T) {

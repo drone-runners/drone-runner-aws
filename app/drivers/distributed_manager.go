@@ -281,7 +281,7 @@ func (d *DistributedManager) provisionFromReservedCapacity(
 	if reservedCapacity.InstanceID != "" {
 		inst, err := d.Find(ctx, reservedCapacity.InstanceID)
 		if err == nil {
-			refreshClaimIdentityLabels(ctx, pool, inst, setupParams, timeout)
+			refreshClaimIdentityLabelsAsync(ctx, pool, inst, setupParams, timeout)
 			return inst, true, nil
 		}
 		logger.FromContext(ctx).
@@ -452,7 +452,7 @@ func (d *DistributedManager) provisionFromPool(
 					Infoln("provision: skipping replenishment for non-pool instance")
 			}
 
-			refreshClaimIdentityLabels(ctx, claimedPool, inst, setupParams, timeout)
+			refreshClaimIdentityLabelsAsync(ctx, claimedPool, inst, setupParams, timeout)
 
 			capacity = &types.CapacityReservation{
 				InstanceID: inst.ID,
