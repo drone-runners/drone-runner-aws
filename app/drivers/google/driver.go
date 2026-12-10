@@ -970,8 +970,8 @@ func (p *config) SetTags(ctx context.Context, instance *types.Instance, tags map
 		var err error
 		for i := 0; i < tagRetries; i++ {
 			err = p.setTags(ctx, instance, tags, logr)
-			if err == nil {
-				return nil
+			if err == nil || isNotFound(err) {
+				return err
 			}
 			recordRetry(p.metrics, metric.GCPResourceInstance, metric.GCPOperationSetMetadata, instance.Zone, err)
 
@@ -1023,8 +1023,8 @@ func (p *config) SetLabels(ctx context.Context, instance *types.Instance, labels
 		var err error
 		for i := 0; i < tagRetries; i++ {
 			err = p.setLabels(ctx, instance, labels, logr)
-			if err == nil {
-				return nil
+			if err == nil || isNotFound(err) {
+				return err
 			}
 			recordRetry(p.metrics, metric.GCPResourceInstance, metric.GCPOperationSetLabels, instance.Zone, err)
 			logr.WithError(err).Warnln("failed to set labels on the instance. retrying")
@@ -1275,6 +1275,12 @@ func (p *config) Start(ctx context.Context, instance *types.Instance, _ string) 
 		return "", err
 	}
 	return p.getInstanceIP(vm), nil
+}
+
+// isNotFound reports whether err is a GCP 404, e.g. the instance was deleted.
+func isNotFound(err error) bool {
+	var gerr *googleapi.Error
+	return errors.As(err, &gerr) && gerr.Code == http.StatusNotFound
 }
 
 func (p *config) getInstance(ctx context.Context, projectID, zone, name string) (*compute.Instance, error) {

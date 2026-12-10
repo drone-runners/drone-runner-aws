@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/drone/runner-go/logger"
 	"github.com/harness/lite-engine/api"
 	lehttp "github.com/harness/lite-engine/cli/client"
 
@@ -19,12 +20,15 @@ import (
 // sits between a successful Provision/resume and the health-check phase. All three failures are
 // bucketed under InitReasonStateFailed (see setup_init_metrics.go's InitReason doc comment):
 // none of them are cloud-VM-creation, health-check, or lite-engine-setup failures.
+// When asyncTags is set, the driver tags are pushed in the background and a tag failure is
+// only logged (see setInstanceTagsAsync).
 func tagAndConnectInstance(
 	ctx context.Context,
 	poolManager drivers.IManager,
 	instance *types.Instance,
 	pool, stageRuntimeID, accountID string,
 	tags map[string]string,
+	asyncTags bool,
 	enableMock bool,
 	mockTimeout int,
 ) (lehttp.Client, error) {
@@ -33,7 +37,10 @@ func tagAndConnectInstance(
 	if err := poolManager.Update(ctx, instance); err != nil {
 		return nil, fmt.Errorf("failed to tag: %w", err)
 	}
-	if err := poolManager.SetInstanceTags(ctx, pool, instance, withHarnessAccountID(tags, instance, accountID)); err != nil {
+	instanceTags := withHarnessAccountID(tags, instance, accountID)
+	if asyncTags {
+		setInstanceTagsAsync(ctx, poolManager, pool, instance, instanceTags)
+	} else if err := poolManager.SetInstanceTags(ctx, pool, instance, instanceTags); err != nil {
 		return nil, fmt.Errorf("failed to add tags to the instance: %w", err)
 	}
 	client, err := lehelper.GetClient(instance, poolManager.GetTLSServerName(), instance.Port, enableMock, mockTimeout)
@@ -41,6 +48,37 @@ func tagAndConnectInstance(
 		return nil, fmt.Errorf("failed to create LE client: %w", err)
 	}
 	return client, nil
+}
+
+// setInstanceTagsAsync pushes the tags of a claimed hotpool instance in the background, on a
+// context detached from the request's cancellation. Tags are best-effort metadata that
+// lite-engine does not read, so a failure is logged and does not fail the stage.
+func setInstanceTagsAsync(
+	ctx context.Context,
+	poolManager drivers.IManager,
+	pool string,
+	instance *types.Instance,
+	tags map[string]string,
+) {
+	if len(tags) == 0 {
+		return
+	}
+	instCopy := *instance
+	asyncCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), drivers.ClaimTagWriteTimeout)
+	go func() {
+		defer cancel()
+		defer func() {
+			if r := recover(); r != nil {
+				logger.FromContext(asyncCtx).WithField("panic", r).Errorln("setup: panic while adding tags to the instance")
+			}
+		}()
+		if err := poolManager.SetInstanceTags(asyncCtx, pool, &instCopy, tags); err != nil {
+			logger.FromContext(asyncCtx).WithError(err).
+				WithField("instance_id", instCopy.ID).
+				WithField("pool", pool).
+				Warnln("setup: failed to add tags to the instance; continuing")
+		}
+	}()
 }
 
 const harnessAccountIDMetadataKey = "harnessAccountId"
