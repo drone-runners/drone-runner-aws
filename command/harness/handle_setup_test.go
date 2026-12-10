@@ -348,31 +348,6 @@ func TestHandleSetup_ProvisionTimeout_DoesNotAffectFastProvision(t *testing.T) {
 	assert.Contains(t, err.Error(), "stop after update")
 }
 
-func TestHandleSetup_StartInstanceTimeout_CancelsSlowResume(t *testing.T) {
-	inst := &types.Instance{ID: "hib-inst", Zone: "us-east1-b", Size: "n1-standard-2", IsHibernated: true}
-	poolManager := &fakeIManager{
-		provisionTimeout: 50 * time.Millisecond,
-		provisionFunc: func(ctx context.Context) (*types.Instance, *types.CapacityReservation, bool, string, error) {
-			return inst, nil, true, "default", nil
-		},
-		startInstanceFunc: func(ctx context.Context, _, _ string) (*types.Instance, error) {
-			select {
-			case <-ctx.Done():
-				return nil, ctx.Err()
-			case <-time.After(5 * time.Second):
-				return inst, nil
-			}
-		},
-	}
-	metrics := newTestInitMetrics()
-
-	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
-		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
-
-	require.Error(t, err)
-	assert.ErrorIs(t, err, context.DeadlineExceeded)
-}
-
 func TestHandleSetup_ProvisionCtxHasDeadline(t *testing.T) {
 	var hadDeadline bool
 	poolManager := &fakeIManager{

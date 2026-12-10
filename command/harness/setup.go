@@ -623,14 +623,8 @@ func handleSetup(
 			metrics.RecordVMResumeToReadyDuration(pool, resumeZone, resumeVMType, outcome, time.Since(resumeToReadyStart))
 		}()
 
-		startCtx, startCancel := context.WithTimeout(ctx, poolManager.GetProvisionTimeout())
-		defer startCancel()
-
-		instance, err = poolManager.StartInstance(startCtx, pool, instance.ID, &r.InstanceInfo)
+		instance, err = poolManager.StartInstance(ctx, pool, instance.ID, &r.InstanceInfo)
 		if err != nil {
-			if startCtx.Err() == context.DeadlineExceeded {
-				ilog.Warnf("start instance timed out after %s", provisionTimeout)
-			}
 			go cleanUpInstanceFn(false)
 			initFailureReason = InitReasonResumeFailed
 			return nil, false, false, variantID, fmt.Errorf("failed to start the instance up: %w", err)
