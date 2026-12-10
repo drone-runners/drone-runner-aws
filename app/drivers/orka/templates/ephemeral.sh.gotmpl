@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+set -e
+mkdir -p /opt/homebrew/bin /opt/harness-delegate
+
+curl_retry() {
+    local url="$1" dest="$2" tries="$3" delay="$4"
+    local attempt=1
+    while [ "$attempt" -le "$tries" ]; do
+        if curl -fsSL "$url" -o "$dest"; then
+            return 0
+        fi
+        attempt=$((attempt + 1))
+        sleep "$delay"
+    done
+    return 1
+}
+
+if curl_retry "{{ .DelegatePath }}/delegate-{{ .Platform.OS }}-{{ .Platform.Arch }}" /opt/homebrew/bin/delegate 3 3; then
+    echo "Successfully downloaded delegate binary from primary URL."
+else
+    echo "Primary URL failed for delegate. Trying fallback URL..."
+    {{ if .DelegateFallbackPath }}
+    if curl_retry "{{ .DelegateFallbackPath }}/delegate-{{ .Platform.OS }}-{{ .Platform.Arch }}" /opt/homebrew/bin/delegate 10 3; then
+        echo "Successfully downloaded delegate binary from fallback URL."
+    else
+        echo "Failed to download delegate from both URLs."
+        exit 1
+    fi
+    {{ else }}
+    echo "Failed to download delegate and no fallback URL is configured."
+    exit 1
+    {{ end }}
+fi
+chmod 755 /opt/homebrew/bin/delegate
+
+echo {{ .DelegateConfigEnv | base64 }} | base64 -d > /opt/harness-delegate/config.env
+chmod 0400 /opt/harness-delegate/config.env
+{{ if .VMUsername }}chown '{{ .VMUsername }}' /opt/harness-delegate/config.env
+{{ end }}
+
+# delegate's logs live under the configured login user's home, else root's.
+{{ if .VMUsername }}HOME="/Users/{{ .VMUsername }}"
+{{ else }}HOME="/var/root"
+{{ end }}mkdir -p "$HOME"
+
+# Install the delegate as a KeepAlive LaunchDaemon (backgrounding with `&` wouldn't survive the
+# Orka bootstrap daemon exiting). There's no Docker dependency to wait on - unlike the generic
+# mac_ephemeral template, Orka's delegate runs directly on the host. With a login user set, it
+# runs as that user via UserName.
+cat > /Library/LaunchDaemons/com.harness.delegate.plist <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.harness.delegate</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/delegate</string>
+        <string>server</string>
+    </array>
+{{ if .VMUsername }}    <key>UserName</key>
+    <string>{{ .VMUsername }}</string>
+{{ end }}    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>$HOME</string>
+        <key>ENV_FILE</key>
+        <string>/opt/harness-delegate/config.env</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>$HOME/harness-delegate.log</string>
+    <key>StandardErrorPath</key>
+    <string>$HOME/harness-delegate.log</string>
+</dict>
+</plist>
+PLIST
+chown root:wheel /Library/LaunchDaemons/com.harness.delegate.plist
+chmod 644 /Library/LaunchDaemons/com.harness.delegate.plist
+launchctl print system/com.harness.delegate >/dev/null 2>&1 || launchctl bootstrap system /Library/LaunchDaemons/com.harness.delegate.plist

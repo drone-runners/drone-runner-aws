@@ -18,6 +18,7 @@ var ephemeralDrivers = map[string]bool{
 	string(types.AnkaBuild):    true,
 	string(types.VMFusion):     true,
 	string(types.Nomad):        true,
+	string(types.Orka):         true,
 }
 
 // EphemeralCreateInput is the pool and caller data for one ephemeral VM.
@@ -62,7 +63,7 @@ func PrepareEphemeralCreateOpts(in *EphemeralCreateInput) (*types.InstanceCreate
 	tenantID := in.Pool.ResolveTenant(in.AccountID)
 	driver := in.Pool.DriverForTenant(tenantID)
 	if driver == nil || !ephemeralDrivers[driver.DriverName()] {
-		return nil, fmt.Errorf("ephemeral create supports the google, amazon, azure, digitalocean, anka, ankabuild, vmfusion and nomad drivers only")
+		return nil, fmt.Errorf("ephemeral create supports the google, amazon, azure, digitalocean, anka, ankabuild, vmfusion, nomad and orka drivers only")
 	}
 	platform := in.Platform
 	if platform.OS == "" {
