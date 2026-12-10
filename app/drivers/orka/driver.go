@@ -12,6 +12,7 @@ import (
 	"github.com/dchest/uniuri"
 	"github.com/drone/runner-go/logger"
 
+	"github.com/drone-runners/drone-runner-aws/app/cloudinit"
 	"github.com/drone-runners/drone-runner-aws/app/drivers"
 	"github.com/drone-runners/drone-runner-aws/app/lehelper"
 	ierrors "github.com/drone-runners/drone-runner-aws/app/types"
@@ -28,6 +29,15 @@ var _ drivers.Driver = (*config)(nil)
 //
 //go:embed templates/startup.sh.gotmpl
 var defaultUserData string
+
+// ephemeralUserData is Orka's ephemeral-delegate bootstrap script, used instead of
+// lehelper.GenerateUserdata's generic cloudinit.Ephemeral template when opts.EphemeralDelegate is
+// set. That generic template assumes /usr/local/bin/wget, a running Docker, and backgrounds the
+// delegate with `&` - none of which fit Orka's bootstrap-daemon model, so this template reuses the
+// same curl_retry/KeepAlive-LaunchDaemon conventions as templates/startup.sh.gotmpl instead.
+//
+//go:embed templates/ephemeral.sh.gotmpl
+var ephemeralUserData string
 
 // startupScriptKey is the customMetadata key Orka's baked-in bootstrap LaunchDaemon fetches and
 // executes on every boot. It always wins over a customer-supplied key of the same name.
@@ -126,7 +136,7 @@ func (c *config) Create(ctx context.Context, opts *types.InstanceCreateOpts) (in
 
 	opts.VMUsername = c.vmUsername
 
-	userData, err := lehelper.GenerateUserdata(c.userData, opts)
+	userData, err := c.generateUserData(opts)
 	if err != nil {
 		return nil, fmt.Errorf("orka: failed to generate user data: %w", err)
 	}
@@ -203,6 +213,29 @@ func (c *config) Create(ctx context.Context, opts *types.InstanceCreateOpts) (in
 		WithField("time", fmt.Sprintf("%.2fs", time.Since(startTime).Seconds())).
 		Infoln("orka: VM created")
 	return instance, nil
+}
+
+// generateUserData renders the lite-engine bootstrap script for a normal VM, unchanged. For an
+// ephemeral-delegate VM, it renders ephemeralUserData instead, via cloudinit.Custom so the
+// template gets the same text/template funcs (base64, trim) as every other cloudinit template.
+func (c *config) generateUserData(opts *types.InstanceCreateOpts) (string, error) {
+	if !opts.EphemeralDelegate {
+		return lehelper.GenerateUserdata(c.userData, opts)
+	}
+	delegatePath, err := lehelper.DelegatePath(opts)
+	if err != nil {
+		return "", err
+	}
+	params := &cloudinit.Params{
+		Platform:                opts.Platform,
+		VMUsername:              opts.VMUsername,
+		DelegatePath:            delegatePath,
+		DelegateFallbackPath:    opts.DelegateFallbackPath,
+		DelegateConfigEnv:       lehelper.DelegateConfigEnv(opts),
+		PluginBinaryURI:         opts.PluginBinaryURI,
+		PluginBinaryFallbackURI: opts.PluginBinaryFallbackURI,
+	}
+	return cloudinit.Custom(ephemeralUserData, params)
 }
 
 // resolveDeployImage decides which of the deploy request's mutually-exclusive vmConfig/image

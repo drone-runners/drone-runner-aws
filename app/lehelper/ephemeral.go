@@ -21,6 +21,23 @@ func GenerateEphemeralShell(opts *types.InstanceCreateOpts) (string, error) {
 	return cloudinit.LinuxEphemeralShell(&params)
 }
 
+// DelegateConfigEnv renders the in-VM delegate's config.env contents for ephemeral-delegate
+// drivers that render their own bootstrap template instead of going through cloudinit.Ephemeral
+// (e.g. Orka's templates/ephemeral.sh.gotmpl). Egress-proxy support is Google-only, so it is
+// never applied here.
+func DelegateConfigEnv(opts *types.InstanceCreateOpts) string {
+	return renderDelegateConfigEnv(opts, "", "", "")
+}
+
+// DelegatePath validates and returns the primary delegate-binary download path, for
+// ephemeral-delegate drivers that render their own bootstrap template (e.g. Orka).
+func DelegatePath(opts *types.InstanceCreateOpts) (string, error) {
+	if opts.DelegatePath == "" {
+		return "", fmt.Errorf("delegate download path is required")
+	}
+	return opts.DelegatePath, nil
+}
+
 func applyEphemeralUserdata(params *cloudinit.Params, opts *types.InstanceCreateOpts) error {
 	if opts.DelegatePath == "" {
 		return fmt.Errorf("delegate download path is required")
