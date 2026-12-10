@@ -55,6 +55,7 @@ type fakeIManager struct {
 	provisionPoolFunc    func(pool string) (*types.CapacityReservation, error)
 	instanceTags         map[string]string
 	hosted               bool
+	provisionTimeout     time.Duration
 }
 
 //nolint:gocritic // unnamed results mirror drivers.InstanceProvisioner's Provision signature
@@ -156,7 +157,13 @@ func (f *fakeIManager) IsDistributed() bool                 { return false }
 func (f *fakeIManager) IsHosted() bool                      { return f.hosted }
 func (f *fakeIManager) GetRunnerConfig() types.RunnerConfig { return types.RunnerConfig{} }
 func (f *fakeIManager) GetSetupTimeout() time.Duration      { return time.Minute }
-func (f *fakeIManager) GetStartStepTimeout() time.Duration  { return time.Minute }
+func (f *fakeIManager) GetProvisionTimeout() time.Duration {
+	if f.provisionTimeout > 0 {
+		return f.provisionTimeout
+	}
+	return 2 * time.Minute
+}
+func (f *fakeIManager) GetStartStepTimeout() time.Duration { return time.Minute }
 
 func (f *fakeIManager) StartInstancePurger(context.Context, time.Duration, time.Duration, time.Duration, time.Duration) error {
 	return nil
@@ -298,4 +305,63 @@ func TestHandleSetup_ClaimFromAnotherPool(t *testing.T) {
 	assert.Equal(t, "pool2", startedIn)
 	assert.InDelta(t, 1, testutil.ToFloat64(metrics.VMInitAttemptsCount.WithLabelValues(
 		"pool2", "us-east1-b", "n1-standard-2", InitSourceHibernated, InitOutcomeError, InitReasonResumeFailed)), 0.0001)
+}
+
+func TestHandleSetup_ProvisionTimeout_CancelsSlowProvision(t *testing.T) {
+	poolManager := &fakeIManager{
+		provisionTimeout: 50 * time.Millisecond,
+		provisionFunc: func(ctx context.Context) (*types.Instance, *types.CapacityReservation, bool, string, error) {
+			select {
+			case <-ctx.Done():
+				return nil, nil, false, "", ctx.Err()
+			case <-time.After(5 * time.Second):
+				return &types.Instance{ID: "slow-inst"}, nil, false, "", nil
+			}
+		},
+	}
+	metrics := newTestInitMetrics()
+
+	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
+		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
+
+	require.Error(t, err)
+	assert.ErrorIs(t, err, context.DeadlineExceeded)
+}
+
+func TestHandleSetup_ProvisionTimeout_DoesNotAffectFastProvision(t *testing.T) {
+	inst := &types.Instance{ID: "fast-inst", Zone: "us-central1-a", Size: "e2-medium"}
+	poolManager := &fakeIManager{
+		provisionTimeout: 5 * time.Second,
+		provisionFunc: func(ctx context.Context) (*types.Instance, *types.CapacityReservation, bool, string, error) {
+			return inst, nil, true, "default", nil
+		},
+		updateFunc: func(context.Context, *types.Instance) error {
+			return errors.New("stop after update")
+		},
+	}
+	metrics := newTestInitMetrics()
+
+	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
+		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
+
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "stop after update")
+}
+
+func TestHandleSetup_ProvisionCtxHasDeadline(t *testing.T) {
+	var hadDeadline bool
+	poolManager := &fakeIManager{
+		provisionTimeout: 120 * time.Second,
+		provisionFunc: func(ctx context.Context) (*types.Instance, *types.CapacityReservation, bool, string, error) {
+			_, hadDeadline = ctx.Deadline()
+			return nil, nil, false, "", errors.New("check done")
+		},
+	}
+	metrics := newTestInitMetrics()
+
+	_, _, _, _, err := handleSetup(context.Background(), discardLogr(), discardLogr(), newTestSetupRequest(), //nolint:dogsled
+		"runner", false, 0, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
+
+	require.Error(t, err)
+	assert.True(t, hadDeadline, "provision context should have a deadline set by WithTimeout")
 }

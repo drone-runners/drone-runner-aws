@@ -132,6 +132,8 @@ type ConfigProvider interface {
 
 	// GetSetupTimeout returns the setup timeout.
 	GetSetupTimeout() time.Duration
+	// GetProvisionTimeout returns the provision timeout.
+	GetProvisionTimeout() time.Duration
 	// GetStartStepTimeout returns the start step timeout.
 	GetStartStepTimeout() time.Duration
 }
