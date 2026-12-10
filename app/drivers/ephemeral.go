@@ -87,6 +87,14 @@ func PrepareEphemeralCreateOpts(in *EphemeralCreateInput) (*types.InstanceCreate
 		return nil, fmt.Errorf("egress CA certificate is required")
 	}
 
+	// The ephemeral create path has no Manager/ManagerConfig (those only exist for the
+	// pool-database flow), so it reads DRONE_PLUGIN_BINARY_URI / _FALLBACK_URI the same way
+	// ManagerConfig itself does - via envconfig, same env vars and defaults.
+	env, err := config.FromEnviron()
+	if err != nil {
+		return nil, fmt.Errorf("failed to load config: %w", err)
+	}
+
 	opts := &types.InstanceCreateOpts{
 		EphemeralDelegate:       true,
 		Platform:                platform,
@@ -104,6 +112,8 @@ func PrepareEphemeralCreateOpts(in *EphemeralCreateInput) (*types.InstanceCreate
 		VMImageConfig:           types.VMImageConfig{ImageName: in.ImageName},
 		DelegatePath:            in.DelegatePath,
 		DelegateFallbackPath:    in.DelegateFallbackPath,
+		PluginBinaryURI:         env.Settings.PluginBinaryURI,
+		PluginBinaryFallbackURI: env.Settings.PluginBinaryFallbackURI,
 		DelegateToken:           in.Token,
 		DelegateManagerEndpoint: in.ManagerEndpoint,
 		DelegateTransactionID:   in.TransactionID,

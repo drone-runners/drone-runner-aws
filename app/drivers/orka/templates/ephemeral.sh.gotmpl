@@ -33,6 +33,26 @@ else
 fi
 chmod 755 /opt/homebrew/bin/delegate
 
+{{ if .PluginBinaryURI }}
+if curl_retry "{{ .PluginBinaryURI }}/plugin-{{ .Platform.OS }}-{{ .Platform.Arch }}" /opt/homebrew/bin/plugin 3 3; then
+    echo "Successfully downloaded plugin binary from primary URL."
+else
+    echo "Primary URL failed for plugin. Trying fallback URL..."
+    {{ if .PluginBinaryFallbackURI }}
+    if curl_retry "{{ .PluginBinaryFallbackURI }}/plugin-{{ .Platform.OS }}-{{ .Platform.Arch }}" /opt/homebrew/bin/plugin 10 3; then
+        echo "Successfully downloaded plugin binary from fallback URL."
+    else
+        echo "Failed to download plugin from both URLs."
+        exit 1
+    fi
+    {{ else }}
+    echo "Failed to download plugin and no fallback URL is configured."
+    exit 1
+    {{ end }}
+fi
+chmod 755 /opt/homebrew/bin/plugin
+{{ end }}
+
 echo {{ .DelegateConfigEnv | base64 }} | base64 -d > /opt/harness-delegate/config.env
 chmod 0400 /opt/harness-delegate/config.env
 {{ if .VMUsername }}chown '{{ .VMUsername }}' /opt/harness-delegate/config.env

@@ -227,11 +227,13 @@ func (c *config) generateUserData(opts *types.InstanceCreateOpts) (string, error
 		return "", err
 	}
 	params := &cloudinit.Params{
-		Platform:             opts.Platform,
-		VMUsername:           opts.VMUsername,
-		DelegatePath:         delegatePath,
-		DelegateFallbackPath: opts.DelegateFallbackPath,
-		DelegateConfigEnv:    lehelper.DelegateConfigEnv(opts),
+		Platform:                opts.Platform,
+		VMUsername:              opts.VMUsername,
+		DelegatePath:            delegatePath,
+		DelegateFallbackPath:    opts.DelegateFallbackPath,
+		DelegateConfigEnv:       lehelper.DelegateConfigEnv(opts),
+		PluginBinaryURI:         opts.PluginBinaryURI,
+		PluginBinaryFallbackURI: opts.PluginBinaryFallbackURI,
 	}
 	return cloudinit.Custom(ephemeralUserData, params)
 }
