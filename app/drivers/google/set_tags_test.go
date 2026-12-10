@@ -8,6 +8,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	compute "google.golang.org/api/compute/v1"
 	"google.golang.org/api/option"
@@ -89,3 +90,43 @@ func TestSetTags_WritesCaseSensitiveMetadataKey(t *testing.T) {
 }
 
 func strPtr(s string) *string { return &s }
+
+func TestSetTagsAndLabels_DeletedInstanceIsNotRetried(t *testing.T) {
+	var mu sync.Mutex
+	calls := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		mu.Lock()
+		calls++
+		mu.Unlock()
+		writeJSON(w, http.StatusNotFound, map[string]any{"error": map[string]any{"code": 404, "message": "not found"}})
+	}))
+	defer srv.Close()
+	svc, err := compute.NewService(context.Background(), option.WithHTTPClient(srv.Client()))
+	if err != nil {
+		t.Fatalf("compute.NewService: %v", err)
+	}
+	svc.BasePath = srv.URL + "/"
+	p := &config{projectID: "proj", service: svc}
+	inst := &types.Instance{ID: "test-vm", Zone: "us-central1-a"}
+
+	for name, call := range map[string]func() error{
+		"SetTags":   func() error { return p.SetTags(context.Background(), inst, map[string]string{"k": "v"}) },
+		"SetLabels": func() error { return p.SetLabels(context.Background(), inst, map[string]string{"k": "v"}) },
+	} {
+		mu.Lock()
+		calls = 0
+		mu.Unlock()
+		start := time.Now()
+		if err := call(); !isNotFound(err) {
+			t.Errorf("%s: got %v, want a 404 error", name, err)
+		}
+		if elapsed := time.Since(start); elapsed > 500*time.Millisecond {
+			t.Errorf("%s: took %s, a 404 must not wait for retries", name, elapsed)
+		}
+		mu.Lock()
+		if calls != 1 {
+			t.Errorf("%s: made %d API calls, want 1 (no retry on 404)", name, calls)
+		}
+		mu.Unlock()
+	}
+}
