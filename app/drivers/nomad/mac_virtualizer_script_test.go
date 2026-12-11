@@ -29,7 +29,7 @@ func TestGenerateStartupScriptSyntax(t *testing.T) {
 	}
 }
 
-const testGuestPassword = `test'p$a[ss]"\word`
+const testGuestPassword = `test'p$a[ss]"\word` //nolint:gosec // Synthetic password for the mock SSH client.
 
 func TestMacGuestSSHReadinessRetries(t *testing.T) {
 	startup := generateScriptForTest(t, "macos-base", "")
@@ -95,7 +95,7 @@ exec sh -c "$command"
 	}
 }
 
-func runGuestSSHTest(t *testing.T, script, ssh string) (string, int) {
+func runGuestSSHTest(t *testing.T, script, ssh string) (output string, status int) {
 	t.Helper()
 	if _, err := exec.LookPath("expect"); err != nil {
 		t.Skip("expect is required to exercise the guest SSH script")
