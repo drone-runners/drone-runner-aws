@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"testing"
+	"time"
 
 	cf "github.com/drone-runners/drone-runner-aws/command/config"
 	"github.com/drone-runners/drone-runner-aws/types"
@@ -26,6 +27,105 @@ func TestGenerateStartupScriptSyntax(t *testing.T) {
 	if err != nil {
 		t.Fatalf("bash syntax check failed: %v\noutput: %s\n--- script ---\n%s", err, out, script)
 	}
+}
+
+const testGuestPassword = `test'p$a[ss]"\word`
+
+func TestMacGuestSSHReadinessRetries(t *testing.T) {
+	startup := generateScriptForTest(t, "macos-base", "")
+	_, readiness, ok := strings.Cut(startup, "# Wait for ssh to become available")
+	if !ok {
+		t.Fatal("generated startup script has no SSH readiness check")
+	}
+	script := "set -e\nVM_USER=anka\nVM_IP=192.0.2.10\nVM_PASSWORD=" + quoteShellArg(testGuestPassword) + "\n" + readiness
+	script = strings.ReplaceAll(script, "mac_guest_ssh 10 ", "mac_guest_ssh 2 ")
+	out, code := runGuestSSHTest(t, script, `
+if [ ! -f "$SSH_MARKER" ]; then
+    touch "$SSH_MARKER"
+    exec sleep 3
+fi
+stty -echo
+printf "anka@guest's password: "
+IFS= read -r password
+test "$password" = "$TEST_GUEST_PASSWORD"
+`)
+	if code != 0 || !strings.Contains(out, "Waiting for VM to come up (attempt 1/15)") || !strings.Contains(out, "Successfully connected to the VM.") {
+		t.Fatalf("expected readiness to retry after an SSH timeout and then succeed, got exit %d\n%s", code, out)
+	}
+}
+
+func TestMacCloudInitSSH(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		prompt     string
+		sshFailure string
+		guestExit  string
+		wantExit   int
+	}{
+		{name: "lowercase password prompt", prompt: "anka@guest's password: "},
+		{name: "uppercase password prompt", prompt: "Password:"},
+		{name: "authentication rejected", sshFailure: "exit 255", wantExit: 255},
+		{name: "SSH timeout", sshFailure: "exec sleep 3", wantExit: 124},
+		{name: "guest command failed", prompt: "Password:", guestExit: "exit 42", wantExit: 42},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			guestScript := filepath.Join(t.TempDir(), "cloud-init script.sh")
+			guestBody := `IFS= read -r password && test "$password" = "$TEST_GUEST_PASSWORD" || exit 1` + "\n" + tc.guestExit
+			if err := os.WriteFile(guestScript, []byte(guestBody), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			script := (&MacVirtualizer{}).getStartCloudInitScript("vm-id", "anka", testGuestPassword)
+			script = strings.ReplaceAll(script, "/opt/homebrew/bin/tart ip 'vm-id'", "printf '%s\\n' 192.0.2.10")
+			script = strings.ReplaceAll(script, "/Volumes/My Shared Files/tmp/cloud_init_vm-id.sh", guestScript)
+			script = strings.ReplaceAll(script, "mac_guest_ssh 90 ", "mac_guest_ssh 2 ")
+			ssh := tc.sshFailure
+			if ssh == "" {
+				ssh = `stty -echo
+printf '%s' ` + quoteShellArg(tc.prompt) + `
+IFS= read -r password && test "$password" = "$TEST_GUEST_PASSWORD" || exit 255
+for command do :; done
+exec sh -c "$command"
+`
+			}
+			out, code := runGuestSSHTest(t, script, ssh)
+			if code != tc.wantExit {
+				t.Fatalf("exit = %d, want %d\n%s", code, tc.wantExit, out)
+			}
+		})
+	}
+}
+
+func runGuestSSHTest(t *testing.T, script, ssh string) (string, int) {
+	t.Helper()
+	if _, err := exec.LookPath("expect"); err != nil {
+		t.Skip("expect is required to exercise the guest SSH script")
+	}
+	dir := t.TempDir()
+	// Expect launches the mock SSH executable through PATH.
+	if err := os.WriteFile(filepath.Join(dir, "ssh"), []byte("#!/bin/sh\n"+ssh+"\n"), 0o700); err != nil { //nolint:gosec
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, "sh")
+	cmd.Env = append(os.Environ(), "PATH="+dir+string(os.PathListSeparator)+os.Getenv("PATH"),
+		"SSH_MARKER="+filepath.Join(dir, "ssh-started"), "TEST_GUEST_PASSWORD="+testGuestPassword)
+	cmd.Stdin = strings.NewReader(script)
+	out, err := cmd.CombinedOutput()
+	if strings.Contains(string(out), testGuestPassword) {
+		t.Fatal("guest SSH output contains the password")
+	}
+	if ctx.Err() != nil {
+		t.Fatalf("guest SSH script exceeded its deadline\n%s", out)
+	}
+	if err == nil {
+		return string(out), 0
+	}
+	if exit, ok := err.(*exec.ExitError); ok {
+		return string(out), exit.ExitCode()
+	}
+	t.Fatalf("could not run guest SSH script: %v", err)
+	return "", 0
 }
 
 // TestRegistryHostnameDerivedFromImage guards against the regression where
