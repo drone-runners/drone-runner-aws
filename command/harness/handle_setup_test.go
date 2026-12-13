@@ -54,7 +54,10 @@ type fakeIManager struct {
 	provisionOwners      []string
 	provisionPoolFunc    func(pool string) (*types.CapacityReservation, error)
 	instanceTags         map[string]string
+	setInstanceTagsErr   error
+	tagsSet              chan map[string]string
 	hosted               bool
+	distributed          bool
 }
 
 //nolint:gocritic // unnamed results mirror drivers.InstanceProvisioner's Provision signature
@@ -136,8 +139,12 @@ func (f *fakeIManager) StartInstance(ctx context.Context, poolName, instanceID s
 }
 func (f *fakeIManager) Suspend(context.Context, string, *types.Instance) error { return nil }
 func (f *fakeIManager) SetInstanceTags(_ context.Context, _ string, _ *types.Instance, tags map[string]string) error {
+	if f.tagsSet != nil {
+		f.tagsSet <- tags
+		return f.setInstanceTagsErr
+	}
 	f.instanceTags = tags
-	return nil
+	return f.setInstanceTagsErr
 }
 func (f *fakeIManager) InstanceLogs(context.Context, string, string) (string, error) { return "", nil }
 
@@ -152,7 +159,7 @@ func (f *fakeIManager) GetStageOwnerStore() store.StageOwnerStore               
 func (f *fakeIManager) GetCapacityReservationStore() store.CapacityReservationStore { return nil }
 
 func (f *fakeIManager) GetTLSServerName() string            { return "test-server" }
-func (f *fakeIManager) IsDistributed() bool                 { return false }
+func (f *fakeIManager) IsDistributed() bool                 { return f.distributed }
 func (f *fakeIManager) IsHosted() bool                      { return f.hosted }
 func (f *fakeIManager) GetRunnerConfig() types.RunnerConfig { return types.RunnerConfig{} }
 func (f *fakeIManager) GetSetupTimeout() time.Duration      { return time.Minute }
@@ -271,6 +278,53 @@ func TestHandleSetup_StateFailed_RecordsStateFailedReason(t *testing.T) {
 	require.Error(t, err)
 	assert.InDelta(t, 1, testutil.ToFloat64(metrics.VMInitAttemptsCount.WithLabelValues(
 		"pool1", "us-east1-b", "n1-standard-2", InitSourceHotpool, InitOutcomeError, InitReasonStateFailed)), 0.0001)
+}
+
+// TestHandleSetup_TagFailure covers a driver tag write failing after a successful provision:
+// only a distributed hotpool claim pushes tags in the background and keeps the init going.
+func TestHandleSetup_TagFailure(t *testing.T) {
+	cases := []struct {
+		name          string
+		distributed   bool
+		warmed        bool
+		source        string
+		wantFailState bool
+	}{
+		{"distributed hotpool continues", true, true, InitSourceHotpool, false},
+		{"distributed on-demand fails", true, false, InitSourceOnDemand, true},
+		{"non-distributed hotpool fails", false, true, InitSourceHotpool, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			inst := &types.Instance{ID: "inst-1", Provider: types.Google, Zone: "us-east1-b", Size: "n1-standard-2"}
+			poolManager := &fakeIManager{
+				provisionFunc: func(context.Context) (*types.Instance, *types.CapacityReservation, bool, string, error) {
+					return inst, nil, tc.warmed, "default", nil
+				},
+				setInstanceTagsErr: errors.New("set metadata failed"),
+				tagsSet:            make(chan map[string]string, 1),
+				distributed:        tc.distributed,
+			}
+			metrics := newTestInitMetrics()
+			req := newTestSetupRequest()
+			req.Tags = map[string]string{"accountID": "acc1"}
+
+			_, _, _, _, _ = handleSetup(context.Background(), discardLogr(), discardLogr(), req, //nolint:dogsled
+				"runner", true, 1, poolManager, "pool1", "owner1", nil, "", nil, metrics, nil)
+
+			select {
+			case <-poolManager.tagsSet:
+			case <-time.After(5 * time.Second):
+				t.Fatal("expected tags to be set")
+			}
+			want := 0.0
+			if tc.wantFailState {
+				want = 1
+			}
+			assert.InDelta(t, want, testutil.ToFloat64(metrics.VMInitAttemptsCount.WithLabelValues(
+				"pool1", "us-east1-b", "n1-standard-2", tc.source, InitOutcomeError, InitReasonStateFailed)), 0.0001)
+		})
+	}
 }
 
 // TestHandleSetup_ClaimFromAnotherPool covers an instance claimed from another pool of the
