@@ -93,6 +93,9 @@ runcmd:
     fi
 
   # Start lite-engine (last step — proxy already armed above).
+  # lite-engine reads CI_EGRESS_SIDECAR from this file. Without it the
+  # redirect stays off and build traffic keeps the live proxy path.
+  - echo 'CI_EGRESS_SIDECAR=true' >> /etc/environment
   - touch /root/.env
   - '[ -f "/etc/environment" ] && cp "/etc/environment" /root/.env'
   - echo "CLOUD_DRIVER={{ .DriverName }}" >> /root/.env

@@ -130,6 +130,9 @@ func TestLinuxEgressDispatch(t *testing.T) {
 		if strings.Contains(s, "HTTPS_PROXY=") {
 			t.Errorf("default template unexpectedly contains HTTPS_PROXY")
 		}
+		if strings.Contains(s, "CI_EGRESS_SIDECAR") {
+			t.Errorf("default template unexpectedly sets CI_EGRESS_SIDECAR")
+		}
 	})
 
 	t.Run("EgressControl=true uses ubuntu_linux_egress_v2", func(t *testing.T) {
@@ -159,6 +162,7 @@ func TestLinuxEgressDispatch(t *testing.T) {
 					proxyURL + "/healthz",
 					base64.StdEncoding.EncodeToString([]byte(caCert)),
 					"cp /etc/ssl/certs/ca-certificates.crt /etc/harness-certs/ca-bundle.crt",
+					"CI_EGRESS_SIDECAR=true",
 				} {
 					if !strings.Contains(s, want) {
 						t.Errorf("v2 egress output missing %q", want)

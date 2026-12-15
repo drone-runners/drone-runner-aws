@@ -547,6 +547,31 @@ func refreshClaimIdentityLabels(ctx context.Context, pool *poolEntry, inst *type
 	}
 }
 
+// ClaimTagWriteTimeout bounds the best-effort label/metadata writes that run in the
+// background after a hotpool claim.
+const ClaimTagWriteTimeout = time.Minute
+
+// refreshClaimIdentityLabelsAsync runs refreshClaimIdentityLabels off the claim's critical
+// path, on a context detached from the request's cancellation so it outlives the request.
+func refreshClaimIdentityLabelsAsync(ctx context.Context, pool *poolEntry, inst *types.Instance, setupParams *types.SetupInstanceParams, timeout int64) {
+	instCopy := *inst
+	var paramsCopy *types.SetupInstanceParams
+	if setupParams != nil {
+		p := *setupParams
+		paramsCopy = &p
+	}
+	asyncCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), ClaimTagWriteTimeout)
+	go func() {
+		defer cancel()
+		defer func() {
+			if r := recover(); r != nil {
+				logger.FromContext(asyncCtx).WithField("panic", r).Errorln("provision: panic while setting identity labels")
+			}
+		}()
+		refreshClaimIdentityLabels(asyncCtx, pool, &instCopy, paramsCopy, timeout)
+	}()
+}
+
 // PinBinaryDownloadsToHarness rewrites binary download URLs onto the Harness
 // download origin. Empty URLs stay empty.
 func PinBinaryDownloadsToHarness(o *types.InstanceCreateOpts) {

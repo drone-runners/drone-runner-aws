@@ -198,7 +198,7 @@ type namedDriver struct {
 func (n *namedDriver) DriverName() string { return n.name }
 
 func TestPrepareEphemeralCreateOptsNonGoogleDrivers(t *testing.T) {
-	for _, name := range []string{string(types.Amazon), string(types.Azure), string(types.DigitalOcean)} {
+	for _, name := range []string{string(types.Amazon), string(types.Azure), string(types.DigitalOcean), string(types.Orka)} {
 		name := name
 		t.Run(name, func(t *testing.T) {
 			pool := ephemeralPool(nil)
