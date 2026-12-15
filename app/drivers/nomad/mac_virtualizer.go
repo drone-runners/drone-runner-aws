@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/hashicorp/nomad/api"
@@ -12,6 +13,42 @@ import (
 	cf "github.com/drone-runners/drone-runner-aws/command/config"
 	"github.com/drone-runners/drone-runner-aws/types"
 )
+
+const macGuestSSH = `
+mac_guest_ssh() {
+    VM_SSH_PASSWORD="$VM_PASSWORD" expect -f - "$@" <<'EXPECT'
+set timeout [lindex $argv 0]
+spawn -noecho ssh -o StrictHostKeyChecking=no {*}[lrange $argv 1 end]
+expect {
+    "*yes/no*" {
+        send -- "yes\r"
+        exp_continue -continue_timer
+    }
+    -nocase -re {password:[[:space:]]*$} {
+        send -- "$env(VM_SSH_PASSWORD)\r"
+        exp_continue -continue_timer
+    }
+    timeout {
+        puts stderr "Timed out waiting for guest SSH"
+        catch {close}
+        exit 124
+    }
+    eof {
+        set result [wait]
+        if {[llength $result] != 4 || [lindex $result 2] != 0} {
+            puts stderr "Guest SSH process did not exit normally"
+            exit 1
+        }
+        exit [lindex $result 3]
+    }
+}
+EXPECT
+}
+`
+
+func quoteShellArg(value string) string {
+	return "'" + strings.ReplaceAll(value, "'", "'\"'\"'") + "'"
+}
 
 const lockFunction = `
 LOCK_DIR="/tmp/mydir.lock"
@@ -141,8 +178,8 @@ set -eo pipefail
 VM_IMAGE="%s"
 VM_ID="%s"
 
-VM_USER="%s"
-VM_PASSWORD="%s"
+VM_USER=%s
+VM_PASSWORD=%s
 
 REGISTRY="%s"
 REGISTRY_USERNAME="%s"
@@ -252,31 +289,13 @@ if [ -f ~/.ssh/known_hosts ]; then
 fi
 
 # Wait for ssh to become available
+%s
 MAX_RETRIES=15  # Set the maximum number of retries
 RETRY_COUNT=0
 
 while true
 	do
-		expect <<- DONE
-			set timeout 10
-			spawn ssh -v -o "ConnectTimeout=10" -o "StrictHostKeyChecking=no" $VM_USER@$VM_IP exit
-			expect {
-				"*yes/no*" {
-					send "yes\r"
-					exp_continue
-				}
-				"*Password:*" {
-					send "$VM_PASSWORD\r"
-					exp_continue
-				}
-				eof {
-					set exit_status [lindex [wait] 3]
-					exit $exit_status
-				}
-			}
-		DONE
-
-		if [ $? -eq 0 ]; then
+		if mac_guest_ssh 10 -o ConnectTimeout=10 "$VM_USER@$VM_IP" exit; then
 			echo "Successfully connected to the VM."
 			break
 		fi
@@ -291,10 +310,10 @@ while true
 		sleep 1
 	done
 echo "Tart VM Started"
-`, vmImageConfig.ImageName, vmID, vmImageConfig.Username, vmImageConfig.Password,
+`, vmImageConfig.ImageName, vmID, quoteShellArg(vmImageConfig.Username), quoteShellArg(vmImageConfig.Password),
 		vmImageConfig.VMImageAuth.Registry, vmImageConfig.VMImageAuth.Username, vmImageConfig.VMImageAuth.Password,
 		machinePassword, resource.Cpus, convertGigsToMegs(memGB), resource.DiskSize,
-		macPortForwardBlock(ephemeral, vmID, port, lockFunction, UnlockFunction))
+		macPortForwardBlock(ephemeral, vmID, port, lockFunction, UnlockFunction), macGuestSSH)
 }
 
 func (mv *MacVirtualizer) GetMachineFrequency() int {
@@ -368,24 +387,24 @@ fi
 
 // This will be responsible to run the cloud-init script from the mounted shared directory
 func (mv *MacVirtualizer) getStartCloudInitScript(vmID, username, password string) string {
-	// Executes the per-VM cloud-init script from Tart's shared directory (/Volumes/My Shared Files/tmp)
+	// Keep the password on stdin for custom cloud-init scripts that read it.
+	cloudInitPath := "/Volumes/My Shared Files/tmp/cloud_init_" + vmID + ".sh"
+	cloudInitCommand := fmt.Sprintf("printf '%%s\\n' %s | sh %s", quoteShellArg(password), quoteShellArg(cloudInitPath))
 	return fmt.Sprintf(`
-VM_USER="%s"
-VM_PASSWORD="%s"
+set -eu
+VM_USER=%s
+VM_PASSWORD=%s
 
 # Get VM IP
 VM_IP=$(/opt/homebrew/bin/tart ip %s)
+if [ -z "$VM_IP" ]; then
+    echo "Cannot run guest cloud-init: Tart returned an empty IP address" >&2
+    exit 1
+fi
 
-# SSH command using expect
-expect <<- DONE
-	set timeout 90
- 	spawn ssh -v -o "ConnectTimeout=5" -o "StrictHostKeyChecking=no" "$VM_USER@$VM_IP" "echo \"$VM_PASSWORD\" | sh \"/Volumes/My Shared Files/tmp/cloud_init_%s.sh\""
-    expect {
-		"*yes/no*" { send "yes\r"; exp_continue }
-        "*Password:" {send "$VM_PASSWORD\r"; exp_continue}
-    }
-DONE
-`, username, password, vmID, vmID)
+%s
+mac_guest_ssh 90 -o ConnectTimeout=5 "$VM_USER@$VM_IP" %s
+`, quoteShellArg(username), quoteShellArg(password), quoteShellArg(vmID), macGuestSSH, quoteShellArg(cloudInitCommand))
 }
 
 // This will be responsible to port forward the traffic from host to VM
