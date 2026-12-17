@@ -443,6 +443,67 @@ func resumeToReadyOutcome(ctx context.Context, err error) string {
 	return drivers.VMLifecycleOutcomeError
 }
 
+// runProvisionPhase builds provision parameters and runs the provision call with the configured timeout.
+func runProvisionPhase(
+	ctx context.Context,
+	internalLogr *logrus.Entry,
+	poolManager drivers.IManager,
+	pool string,
+	r *SetupVMRequest,
+	runnerName string,
+	owner string,
+	stageRuntimeID string,
+	reservedCapacity *types.CapacityReservation,
+	scope *types.ClaimScope,
+) (instance *types.Instance, warmed bool, variantID string, err error) {
+	query := &types.QueryParams{
+		RunnerName: runnerName,
+	}
+
+	provisionParams := &types.ProvisionParams{
+		VMImageConfig:        &r.VMImageConfig,
+		NestedVirtualization: r.NestedVirtualization,
+		ResourceClass:        r.ResourceClass,
+		SkipCloudVMCleanup:   r.SkipCloudVMCleanup,
+		AccountID:            owner,
+		StageRuntimeID:       stageRuntimeID,
+		PipelineExecutionID:  getPipelineExecutionID(&r.Context, r.Tags),
+		LongRunning:          r.Timeout > longRunningStageThresholdSec,
+		Claim:                scope,
+	}
+	if r.Zone != "" {
+		provisionParams.Zones = []string{r.Zone}
+	}
+
+	provisionTimeout := poolManager.GetProvisionTimeout()
+	internalLogr.WithField("pool_id", pool).Infof("provision timeout set to %s", provisionTimeout)
+
+	provisionCtx, provisionCancel := context.WithTimeout(ctx, provisionTimeout)
+	defer provisionCancel()
+
+	instance, _, warmed, variantID, err = poolManager.Provision(
+		provisionCtx,
+		pool,
+		poolManager.GetTLSServerName(),
+		owner,
+		provisionParams,
+		query,
+		&r.StorageConfig,
+		&r.InstanceInfo,
+		r.Timeout,
+		r.IsMarkedForInfraReset,
+		reservedCapacity,
+		false,
+	)
+	if err != nil {
+		if provisionCtx.Err() == context.DeadlineExceeded {
+			internalLogr.WithField("pool_id", pool).Warnf("provision timed out after %s", provisionTimeout)
+		}
+		return nil, false, "", err
+	}
+	return instance, warmed, variantID, nil
+}
+
 // handleSetup tries to setup an instance in a given pool. It tries to provision an instance and
 // run a health check on the lite engine. It returns information about the setup
 // VM and an error if setup failed.
@@ -504,50 +565,8 @@ func handleSetup(
 
 	stageRuntimeID := r.ID
 
-	// try to provision an instance from the pool manager.
-	query := &types.QueryParams{
-		RunnerName: runnerName,
-	}
-
-	provisionParams := &types.ProvisionParams{
-		VMImageConfig:        &r.VMImageConfig,
-		NestedVirtualization: r.NestedVirtualization,
-		ResourceClass:        r.ResourceClass,
-		SkipCloudVMCleanup:   r.SkipCloudVMCleanup,
-		AccountID:            owner,
-		StageRuntimeID:       stageRuntimeID,
-		PipelineExecutionID:  getPipelineExecutionID(&r.Context, r.Tags),
-		LongRunning:          r.Timeout > longRunningStageThresholdSec,
-		Claim:                scope,
-	}
-	if r.Zone != "" {
-		provisionParams.Zones = []string{r.Zone}
-	}
-
-	provisionTimeout := poolManager.GetProvisionTimeout()
-	internalLogr.WithField("pool_id", pool).Infof("provision timeout set to %s", provisionTimeout)
-
-	provisionCtx, provisionCancel := context.WithTimeout(ctx, provisionTimeout)
-	defer provisionCancel()
-
-	instance, _, warmed, variantID, err = poolManager.Provision(
-		provisionCtx,
-		pool,
-		poolManager.GetTLSServerName(),
-		owner,
-		provisionParams,
-		query,
-		&r.StorageConfig,
-		&r.InstanceInfo,
-		r.Timeout,
-		r.IsMarkedForInfraReset,
-		reservedCapacity,
-		false,
-	)
+	instance, warmed, variantID, err = runProvisionPhase(ctx, internalLogr, poolManager, pool, r, runnerName, owner, stageRuntimeID, reservedCapacity, scope)
 	if err != nil {
-		if provisionCtx.Err() == context.DeadlineExceeded {
-			internalLogr.WithField("pool_id", pool).Warnf("provision timed out after %s", provisionTimeout)
-		}
 		initFailureReason = classifyProvisionReason(err)
 		return nil, false, false, variantID, fmt.Errorf("failed to provision instance: %w", err)
 	}
