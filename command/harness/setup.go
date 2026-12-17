@@ -499,7 +499,7 @@ func runProvisionPhase(
 		if provisionCtx.Err() == context.DeadlineExceeded {
 			internalLogr.WithField("pool_id", pool).Warnf("provision timed out after %s", provisionTimeout)
 		}
-		return nil, false, "", err
+		return nil, false, variantID, err
 	}
 	return instance, warmed, variantID, nil
 }
