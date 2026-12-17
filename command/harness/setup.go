@@ -447,8 +447,7 @@ func resumeToReadyOutcome(ctx context.Context, err error) string {
 // run a health check on the lite engine. It returns information about the setup
 // VM and an error if setup failed.
 // It is idempotent so in case there was a setup failure, it cleans up any intermediate state.
-//nolint:funlen
-func handleSetup(
+func handleSetup( //nolint:funlen
 	ctx context.Context,
 	buildLog *logrus.Entry,
 	internalLogr *logrus.Entry,
