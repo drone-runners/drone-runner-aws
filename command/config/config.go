@@ -224,6 +224,15 @@ type (
 		SecurityGroupName string            `json:"security_group_name,omitempty" yaml:"security_group_name,omitempty"`
 		SecurityType      string            `json:"security_type,omitempty" yaml:"security_type,omitempty"`
 		Network           AzureNetwork      `json:"network,omitempty" yaml:"network,omitempty"`
+		Disk              AzureDisk         `json:"disk,omitempty" yaml:"disk,omitempty"`
+	}
+
+	// AzureDisk provides OS disk settings for Azure instances.
+	AzureDisk struct {
+		Type      string `json:"type,omitempty" yaml:"type,omitempty"`           // Storage account type, default Standard_LRS
+		Size      int32  `json:"size,omitempty" yaml:"size,omitempty"`           // Size in GB, default: image size
+		Ephemeral bool   `json:"ephemeral,omitempty" yaml:"ephemeral,omitempty"` // Ephemeral OS disk on the host's local storage
+		Placement string `json:"placement,omitempty" yaml:"placement,omitempty"` // Ephemeral placement: CacheDisk, ResourceDisk or NvmeDisk
 	}
 
 	// AzureNetwork provides network settings for Azure instances.

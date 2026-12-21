@@ -21,7 +21,7 @@ import (
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore"
 	"github.com/Azure/azure-sdk-for-go/sdk/azcore/to"
 	"github.com/Azure/azure-sdk-for-go/sdk/azidentity"
-	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/compute/armcompute"
+	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/compute/armcompute/v9"
 	"github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/network/armnetwork"
 	"github.com/dchest/uniuri"
 )
@@ -65,6 +65,8 @@ type config struct {
 	vnetName   string // existing VNet name (optional)
 	subnetName string // existing subnet name (optional)
 
+	disk osDisk // OS disk settings
+
 	service *armcompute.VirtualMachinesClient
 	cred    azcore.TokenCredential
 }
@@ -77,6 +79,9 @@ func New(opts ...Option) (drivers.Driver, error) {
 
 	if p.tenantID == "" || p.clientID == "" || p.clientSecret == "" || p.subscriptionID == "" {
 		return nil, errors.New("missing required azure account credentials (tenant_id, client_id, client_secret, subscription_id)")
+	}
+	if err := p.disk.validate(); err != nil {
+		return nil, err
 	}
 	if p.service == nil {
 		cred, err := azidentity.NewClientSecretCredential(p.tenantID, p.clientID, p.clientSecret, nil)
@@ -315,14 +320,7 @@ func (c *config) Create(ctx context.Context, opts *types.InstanceCreateOpts) (in
 			},
 			StorageProfile: &armcompute.StorageProfile{
 				ImageReference: imageReference,
-				OSDisk: &armcompute.OSDisk{
-					Name:         to.Ptr(diskName),
-					CreateOption: to.Ptr(armcompute.DiskCreateOptionTypesFromImage),
-					Caching:      to.Ptr(armcompute.CachingTypesReadWrite),
-					ManagedDisk: &armcompute.ManagedDiskParameters{
-						StorageAccountType: to.Ptr(armcompute.StorageAccountTypesStandardLRS), // OSDisk type Standard/Premium HDD/SSD
-					},
-				},
+				OSDisk:         c.disk.build(diskName),
 			},
 			OSProfile: &armcompute.OSProfile{ //
 				ComputerName:             to.Ptr("vm-runner"),

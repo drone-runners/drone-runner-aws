@@ -95,6 +95,12 @@ instances:
         offer: UbuntuServer
         sku: 18.04-LTS
         version: latest
+      # optional OS disk settings, default: Standard_LRS managed disk of the image size
+      # disk:
+      #   type: Premium_LRS       # Standard_LRS, StandardSSD_LRS, Premium_LRS, ...
+      #   size: 128               # GB
+      #   ephemeral: true         # OS disk on the host's local storage, deleted with the VM
+      #   placement: NvmeDisk     # CacheDisk, ResourceDisk or NvmeDisk (requires a size that supports it)
   - name: anka-build
     default: true
     type: ankabuild
