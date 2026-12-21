@@ -135,6 +135,7 @@ func ProcessPool(poolFile *config.PoolFile, runnerName string, passwords types.P
 				azure.WithPrivateIP(az.Network.PrivateIP),
 				azure.WithVNet(az.Network.VNetName),
 				azure.WithSubnet(az.Network.SubnetName),
+				azure.WithOSDisk(az.Disk.Type, az.Disk.Size, az.Disk.Ephemeral, az.Disk.Placement),
 			)
 			if err != nil {
 				return nil, fmt.Errorf("unable to create %s pool '%s': %v", instance.Type, instance.Name, err)

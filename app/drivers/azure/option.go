@@ -195,6 +195,15 @@ func WithVNet(vnetName string) Option {
 	}
 }
 
+// WithOSDisk returns an option to set the OS disk: storage account type
+// (Standard_LRS when empty), size in GB (image size when 0), and whether the
+// disk is ephemeral, with an optional placement (CacheDisk, ResourceDisk or NvmeDisk).
+func WithOSDisk(storageType string, sizeGB int32, ephemeral bool, placement string) Option {
+	return func(p *config) {
+		p.disk = osDisk{storageType: storageType, sizeGB: sizeGB, ephemeral: ephemeral, placement: placement}
+	}
+}
+
 // WithSubnet returns an option to use an existing Subnet.
 func WithSubnet(subnetName string) Option {
 	return func(p *config) {
