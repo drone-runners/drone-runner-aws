@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -1500,4 +1501,91 @@ func (p *amazonConfig) createPersistentDisks(
 
 func getInstanceName(runner, pool string) string {
 	return fmt.Sprintf("%s-%s-%s", runner, pool, uniuri.NewLen(8)) //nolint:mnd
+}
+
+// listedStates are the EC2 states List reports. Terminated and shutting-down
+// instances are already on their way out and need no cleanup.
+var listedStates = []string{
+	string(types.InstanceStateNamePending),
+	string(types.InstanceStateNameRunning),
+	string(types.InstanceStateNameStopping),
+	string(types.InstanceStateNameStopped),
+}
+
+// List returns the EC2 instances in the configured region whose tags contain
+// every pair in labels.
+func (p *amazonConfig) List(ctx context.Context, labels map[string]string) ([]*drtypes.Instance, error) {
+	if len(labels) == 0 {
+		return nil, drivers.ErrListFilterRequired
+	}
+	keys := make([]string, 0, len(labels))
+	for k := range labels {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	filters := make([]types.Filter, 0, len(keys)+1)
+	for _, k := range keys {
+		filters = append(filters, types.Filter{Name: aws.String("tag:" + k), Values: []string{labels[k]}})
+	}
+	filters = append(filters, types.Filter{Name: aws.String("instance-state-name"), Values: listedStates})
+
+	var out []*drtypes.Instance
+	var nextToken *string
+	for {
+		resp, err := p.service.DescribeInstances(ctx, &ec2.DescribeInstancesInput{
+			Filters:   filters,
+			NextToken: nextToken,
+		})
+		if err != nil {
+			return nil, fmt.Errorf("amazon: list instances: %w", err)
+		}
+		for i := range resp.Reservations {
+			for j := range resp.Reservations[i].Instances {
+				inst := &resp.Reservations[i].Instances[j]
+				tags := ec2TagMap(inst.Tags)
+				// The server-side filter is authoritative; re-check so a filter
+				// issue can never widen the result.
+				if drivers.MatchLabels(tags, labels) {
+					out = append(out, p.listedInstance(inst, tags))
+				}
+			}
+		}
+		if resp.NextToken == nil || *resp.NextToken == "" {
+			return out, nil
+		}
+		nextToken = resp.NextToken
+	}
+}
+
+func ec2TagMap(tags []types.Tag) map[string]string {
+	m := make(map[string]string, len(tags))
+	for _, t := range tags {
+		if t.Key != nil {
+			m[*t.Key] = aws.ToString(t.Value)
+		}
+	}
+	return m
+}
+
+// listedInstance maps a listed EC2 instance to the fields Destroy needs.
+func (p *amazonConfig) listedInstance(inst *types.Instance, tags map[string]string) *drtypes.Instance {
+	id := aws.ToString(inst.InstanceId)
+	out := &drtypes.Instance{
+		ID: id,
+		// Create sets Name to the instance ID; match it so a VM looks the same
+		// whether it came from Create or List. The Name tag stays in Labels.
+		Name:     id,
+		Provider: drtypes.Amazon,
+		Region:   p.region,
+		Size:     string(inst.InstanceType),
+		Address:  p.getIP(inst),
+		Labels:   drivers.MarshalListLabels(tags),
+	}
+	if inst.Placement != nil {
+		out.Zone = aws.ToString(inst.Placement.AvailabilityZone)
+	}
+	if inst.LaunchTime != nil {
+		out.Started = inst.LaunchTime.Unix()
+	}
+	return out
 }

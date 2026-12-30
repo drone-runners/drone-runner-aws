@@ -18,7 +18,15 @@ type mockClient struct {
 	VersionFunc  func(ctx context.Context) (*versionResponse, error)
 	DeployVMFunc func(ctx context.Context, namespace string, req *deployVMRequest) (*deployVMResponse, error)
 	GetVMFunc    func(ctx context.Context, namespace, name string) (*getVMResponse, error)
+	ListVMsFunc  func(ctx context.Context, namespace string) ([]getVMResponse, error)
 	DeleteVMFunc func(ctx context.Context, namespace, name string) error
+}
+
+func (m *mockClient) ListVMs(ctx context.Context, namespace string) ([]getVMResponse, error) {
+	if m.ListVMsFunc != nil {
+		return m.ListVMsFunc(ctx, namespace)
+	}
+	return nil, nil
 }
 
 func (m *mockClient) Version(ctx context.Context) (*versionResponse, error) {
@@ -586,7 +594,7 @@ func TestBuildCustomMetadata(t *testing.T) {
 			"startup_script": "customer-supplied-should-be-overwritten",
 			"owner":          "team-a",
 		}}
-		merged := c.buildCustomMetadata("real-script-content")
+		merged := c.buildCustomMetadata("real-script-content", nil)
 
 		assert.Equal(t, "team-a", merged["owner"])
 		assert.NotEqual(t, "customer-supplied-should-be-overwritten", merged["startup_script"])
@@ -596,7 +604,7 @@ func TestBuildCustomMetadata(t *testing.T) {
 		shared := map[string]string{"owner": "team-a"}
 		c := &config{customMetadata: shared}
 
-		c.buildCustomMetadata("script-1")
+		c.buildCustomMetadata("script-1", nil)
 
 		assert.Len(t, shared, 1, "buildCustomMetadata must build a fresh map, not mutate the pool-level one shared across concurrent Create() calls")
 	})

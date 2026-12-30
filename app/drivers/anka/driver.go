@@ -32,6 +32,13 @@ type config struct {
 	rootDir  string
 	vmID     string
 	userData string
+	// labelsDir holds per-VM label files used by List. Empty means defaultLabelsDir().
+	labelsDir string
+}
+
+// deleteAnkaVM deletes a VM by UUID or name. It is a variable so tests can stub it.
+var deleteAnkaVM = func(ctx context.Context, vmID string) ([]byte, error) {
+	return commandDeleteVM(ctx, vmID).CombinedOutput()
 }
 
 type ankaShow struct {
@@ -116,6 +123,11 @@ func (p *config) Create(ctx context.Context, opts *types.InstanceCreateOpts) (in
 	if err != nil {
 		logr.WithError(err).Error("Failed to clone VM")
 		return nil, err
+	}
+	// Persist labels as soon as the VM exists so List can find it even if a
+	// later step fails and the caller never learns the instance.
+	if labelErr := p.saveLabels(machineName, startTime, opts.VMLabels); labelErr != nil {
+		logr.WithError(labelErr).Errorln("anka: failed to save VM labels")
 	}
 
 	cmdStartVM := commandAnka(ctx, machineName, "start")
@@ -225,13 +237,15 @@ func (p *config) DestroyInstanceAndStorage(ctx context.Context, instances []*typ
 		WithField("id", instanceIDs).
 		WithField("driver", types.Anka)
 
-	for _, id := range instanceIDs {
+	for _, instance := range instances {
 		// stop & delete VM
-		cmdDelete := commandDeleteVM(ctx, id)
-		_, err := cmdDelete.CombinedOutput()
+		_, err := deleteAnkaVM(ctx, instance.ID)
 		if err != nil {
 			logr.WithError(err).Errorln("Anka: error deleting VM")
 			return nil, err
+		}
+		if rmErr := p.removeLabels(instance.Name); rmErr != nil {
+			logr.WithError(rmErr).Warnln("Anka: error removing VM label file")
 		}
 	}
 	return nil, nil

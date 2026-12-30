@@ -101,6 +101,7 @@ func (c *config) Create(ctx context.Context, opts *types.InstanceCreateOpts) (in
 		VMID:                   vmID,
 		ScriptTimeout:          scriptTimeout,
 		Tag:                    c.tag,
+		ExternalID:             externalIDFromLabels(opts.VMLabels),
 		Disk:                   diskSizeRequest,
 	}
 	if c.nodeID != "" {

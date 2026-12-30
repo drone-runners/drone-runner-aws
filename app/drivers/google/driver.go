@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"path"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 	"sync"
@@ -1830,4 +1831,88 @@ func (p *config) buildInstanceLabels(opts *types.InstanceCreateOpts) map[string]
 		labels[k] = v
 	}
 	return labels
+}
+
+// List returns the VMs in the project whose GCP labels contain every pair in
+// labels. GCP stores label values in lowercase, so filter values must be
+// lowercase too (buildIdentityVMLabels already lowercases identity values).
+func (p *config) List(ctx context.Context, labels map[string]string) ([]*types.Instance, error) {
+	if len(labels) == 0 {
+		return nil, drivers.ErrListFilterRequired
+	}
+	filter := gcpLabelFilter(labels) + gcpListStatusFilter
+	var out []*types.Instance
+	pageToken := ""
+	for {
+		call := p.service.Instances.AggregatedList(p.projectID).Filter(filter).Context(ctx)
+		if pageToken != "" {
+			call = call.PageToken(pageToken)
+		}
+		page, err := apiCall(ctx, p.metrics, metric.GCPResourceInstance, metric.GCPOperationList, "", classifyOpts{}, func() (*compute.InstanceAggregatedList, error) {
+			return call.Do()
+		})
+		if err != nil {
+			return nil, fmt.Errorf("google: list instances: %w", err)
+		}
+		for _, scoped := range page.Items {
+			for _, vm := range scoped.Instances {
+				// The server-side filter is authoritative; re-check so a filter
+				// quoting issue can never widen the result.
+				if !listSkipStatus[vm.Status] && drivers.MatchLabels(vm.Labels, labels) {
+					out = append(out, p.listedInstance(vm))
+				}
+			}
+		}
+		if page.NextPageToken == "" {
+			return out, nil
+		}
+		pageToken = page.NextPageToken
+	}
+}
+
+// listSkipStatus holds the VM states List leaves out. STOPPING covers VMs being
+// deleted, which would otherwise keep showing up for minutes after Destroy.
+// TERMINATED (a stopped VM that still exists and still has disks) is kept so
+// it can be found and cleaned up.
+var listSkipStatus = map[string]bool{"STOPPING": true}
+
+// gcpListStatusFilter is the server-side form of listSkipStatus.
+const gcpListStatusFilter = ` AND status != "STOPPING"`
+
+// gcpLabelFilter builds an AND filter such as `labels.a = "1" AND labels.b = "2"`
+// with keys in sorted order so the request is deterministic.
+func gcpLabelFilter(labels map[string]string) string {
+	keys := make([]string, 0, len(labels))
+	for k := range labels {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	parts := make([]string, 0, len(keys))
+	for _, k := range keys {
+		parts = append(parts, fmt.Sprintf("labels.%s = %s", k, strconv.Quote(labels[k])))
+	}
+	return strings.Join(parts, " AND ")
+}
+
+// listedInstance maps a listed VM to the fields Destroy needs.
+func (p *config) listedInstance(vm *compute.Instance) *types.Instance {
+	started, _ := time.Parse(time.RFC3339, vm.CreationTimestamp)
+	inst := &types.Instance{
+		ID:       strconv.FormatUint(vm.Id, 10),
+		Name:     vm.Name,
+		Provider: types.Google,
+		Zone:     path.Base(vm.Zone),
+		Size:     path.Base(vm.MachineType),
+		Started:  started.Unix(),
+		Labels:   drivers.MarshalListLabels(vm.Labels),
+	}
+	if len(vm.NetworkInterfaces) > 0 {
+		nic := vm.NetworkInterfaces[0]
+		if p.privateIP || len(nic.AccessConfigs) == 0 {
+			inst.Address = nic.NetworkIP
+		} else {
+			inst.Address = nic.AccessConfigs[0].NatIP
+		}
+	}
+	return inst
 }

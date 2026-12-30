@@ -4,7 +4,9 @@ import (
 	"context"
 	"fmt"
 	"net/http"
+	"sort"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -126,7 +128,7 @@ func (p *config) Create(ctx context.Context, opts *types.InstanceCreateOpts) (in
 		Name:     name,
 		Region:   p.region,
 		Size:     p.size,
-		Tags:     p.tags,
+		Tags:     dropletTags(p.tags, opts.VMLabels),
 		IPv6:     false,
 		UserData: userData,
 		Image: godo.DropletCreateImage{
@@ -478,4 +480,127 @@ func getFirewallID(ctx context.Context, client *godo.Client, sshException bool) 
 		return "", createErr
 	}
 	return firewall.ID, nil
+}
+
+// maxTagLen is the longest tag DigitalOcean accepts.
+const maxTagLen = 255
+
+// labelTag encodes a label as a droplet tag `<key>:<value>`. Tags only allow
+// letters, digits, colons, dashes and underscores, so any other character
+// becomes `_`; keys also lose colons so decoding can split on the first one.
+func labelTag(key, value string) string {
+	tag := sanitizeTagPart(key, false) + ":" + sanitizeTagPart(value, true)
+	if len(tag) > maxTagLen {
+		tag = tag[:maxTagLen]
+	}
+	return tag
+}
+
+func sanitizeTagPart(s string, allowColon bool) string {
+	b := []byte(s)
+	for i, c := range b {
+		ok := (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') ||
+			c == '-' || c == '_' || (allowColon && c == ':')
+		if !ok {
+			b[i] = '_'
+		}
+	}
+	return string(b)
+}
+
+// dropletTags returns the pool tags plus one encoded tag per VM label.
+func dropletTags(poolTags []string, vmLabels map[string]string) []string {
+	if len(vmLabels) == 0 {
+		return poolTags
+	}
+	tags := make([]string, 0, len(poolTags)+len(vmLabels))
+	tags = append(tags, poolTags...)
+	for _, k := range sortedKeys(vmLabels) {
+		tags = append(tags, labelTag(k, vmLabels[k]))
+	}
+	return tags
+}
+
+// tagLabels decodes the `<key>:<value>` tags of a droplet. Tags without a
+// colon are plain pool tags and are skipped.
+func tagLabels(tags []string) map[string]string {
+	labels := make(map[string]string, len(tags))
+	for _, tag := range tags {
+		if k, v, ok := strings.Cut(tag, ":"); ok && k != "" {
+			labels[k] = v
+		}
+	}
+	return labels
+}
+
+func sortedKeys(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
+}
+
+// List returns the droplets whose label tags contain every pair in labels.
+// Filter keys and values are encoded the same way Create encodes VM labels.
+func (p *config) List(ctx context.Context, labels map[string]string) ([]*types.Instance, error) {
+	if len(labels) == 0 {
+		return nil, drivers.ErrListFilterRequired
+	}
+	return listDroplets(ctx, newClient(ctx, p.pat), labels)
+}
+
+func listDroplets(ctx context.Context, client *godo.Client, labels map[string]string) ([]*types.Instance, error) {
+	want := tagLabels(dropletTags(nil, labels))
+	keys := sortedKeys(labels)
+	queryTag := labelTag(keys[0], labels[keys[0]])
+
+	var out []*types.Instance
+	opt := &godo.ListOptions{Page: 1, PerPage: 200} //nolint:mnd
+	for {
+		droplets, resp, err := client.Droplets.ListByTag(ctx, queryTag, opt)
+		if err != nil {
+			return nil, fmt.Errorf("digitalocean: list droplets: %w", err)
+		}
+		for i := range droplets {
+			d := &droplets[i]
+			have := tagLabels(d.Tags)
+			if drivers.MatchLabels(have, want) {
+				out = append(out, listedDroplet(d, have))
+			}
+		}
+		if resp == nil || resp.Links == nil || resp.Links.IsLastPage() {
+			return out, nil
+		}
+		page, err := resp.Links.CurrentPage()
+		if err != nil {
+			return nil, fmt.Errorf("digitalocean: list droplets: %w", err)
+		}
+		opt.Page = page + 1
+	}
+}
+
+// listedDroplet maps a listed droplet to the fields Destroy needs.
+func listedDroplet(d *godo.Droplet, labels map[string]string) *types.Instance {
+	started, _ := time.Parse(time.RFC3339, d.Created)
+	inst := &types.Instance{
+		ID:       strconv.Itoa(d.ID),
+		Name:     d.Name,
+		Provider: types.DigitalOcean,
+		Size:     d.SizeSlug,
+		Started:  started.Unix(),
+		Labels:   drivers.MarshalListLabels(labels),
+	}
+	if d.Region != nil {
+		inst.Region = d.Region.Slug
+	}
+	if d.Networks != nil {
+		for _, network := range d.Networks.V4 {
+			if network.Type == "public" {
+				inst.Address = network.IPAddress
+			}
+		}
+	}
+	return inst
 }

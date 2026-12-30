@@ -160,7 +160,7 @@ func (c *config) Create(ctx context.Context, opts *types.InstanceCreateOpts) (in
 		DisplayWidth:   c.displayWidth,
 		DisplayHeight:  c.displayHeight,
 		DisplayDPI:     c.displayDPI,
-		CustomMetadata: c.buildCustomMetadata(userData),
+		CustomMetadata: c.buildCustomMetadata(userData, opts.VMLabels),
 		Timeout:        deployTimeoutMinutes(timeoutSec),
 	}
 
@@ -253,14 +253,18 @@ func (c *config) resolveDeployImage(ctx context.Context, imgConfig *types.VMImag
 	return "", imageField, nil
 }
 
-// buildCustomMetadata merges the pool-configured customMetadata with the rendered lite-engine
+// buildCustomMetadata merges the pool-configured customMetadata, the VM identity labels (each
+// stored as labelMetadataPrefix+key so List can find them again) and the rendered lite-engine
 // bootstrap script, keyed under startupScriptKey. Builds a fresh map per call (never mutates
 // c.customMetadata) since Create() can run concurrently across multiple VMs. Customer values are
-// copied in first so startupScriptKey always wins on collision.
-func (c *config) buildCustomMetadata(userData string) map[string]string {
-	merged := make(map[string]string, len(c.customMetadata)+1)
+// copied in first so labels and startupScriptKey always win on collision.
+func (c *config) buildCustomMetadata(userData string, vmLabels map[string]string) map[string]string {
+	merged := make(map[string]string, len(c.customMetadata)+len(vmLabels)+1)
 	for k, v := range c.customMetadata {
 		merged[k] = v
+	}
+	for k, v := range vmLabels {
+		merged[labelMetadataPrefix+k] = v
 	}
 	merged[startupScriptKey] = base64.StdEncoding.EncodeToString([]byte(userData))
 	return merged

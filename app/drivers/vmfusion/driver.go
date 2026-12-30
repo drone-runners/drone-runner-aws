@@ -154,6 +154,11 @@ func (p *config) Create(ctx context.Context, opts *types.InstanceCreateOpts) (in
 	if err != nil {
 		return nil, err
 	}
+	// Persist labels as soon as the VM bundle exists so List can find it even
+	// if a later step fails and the caller never learns the instance.
+	if labelErr := saveLabels(p.vmxPath(), machineName, time.Now(), opts.VMLabels); labelErr != nil {
+		logr.WithError(labelErr).Errorln("vmfusion: failed to save VM labels")
+	}
 	diskImg := p.ResolveStorePath(fmt.Sprintf("%s.vmdk", p.MachineName))
 	if _, err = os.Stat(diskImg); err != nil {
 		if !os.IsNotExist(err) {
@@ -268,11 +273,14 @@ func (p *config) DestroyInstanceAndStorage(ctx context.Context, instances []*typ
 
 	for _, vmxPath := range instanceIDs {
 		// stop & delete VM
-		_, _, _ = vmrun("stop", vmxPath)
-		_, _, err := vmrun("deleteVM", vmxPath)
+		_, _, _ = vmrunCmd("stop", vmxPath)
+		_, _, err := vmrunCmd("deleteVM", vmxPath)
 		if err != nil {
 			logr.WithError(err).Errorln("VMFusion: error deleting VM")
 			return nil, err
+		}
+		if rmErr := removeLabels(vmxPath); rmErr != nil {
+			logr.WithError(rmErr).Warnln("VMFusion: error removing VM label file")
 		}
 	}
 	return nil, nil
