@@ -1,0 +1,71 @@
+app/drivers/google/list_test.go
+  s_326069582ab994::t_e7fc9d3a48948e 69,71-72,86
+  human 69,84
+app/drivers/google/driver.go
+  s_326069582ab994::t_e7fc9d3a48948e 1843,1861,1873-1879
+  human 1880
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 4,
+          "added_lines": 4,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_e7fc9d3a48948e",
+          "lines": "69,71-72,86",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 2,
+          "hash": "human",
+          "lines": "69,84",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/google/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 9,
+          "added_lines": 9,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_e7fc9d3a48948e",
+          "lines": "1843,1861,1873-1879",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 2,
+          "hash": "human",
+          "lines": "1880",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/google/driver.go"
+    }
+  ],
+  "base_commit_sha": "717a7e28098859394f7337a679c27aa56dff7e85",
+  "branch": "DEL-11531-Delegate-3.x-VM-Stage-cleanup-panics-in-HandleDestroy-destroy.go-140-and-the-VM-is-not-deleted-local-clea",
+  "commit_sha": "97da44b638fbd41bce900663c6c07e0ad1278da9",
+  "commit_time": "2026-12-30T13:26:00+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.39",
+  "prompts": {
+    "human": {
+      "accepted_lines": 1,
+      "agent_id": null,
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 1,
+      "total_deletions": 4
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
