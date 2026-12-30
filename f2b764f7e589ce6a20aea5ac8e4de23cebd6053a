@@ -1,0 +1,86 @@
+app/drivers/amazon/list_test.go
+  s_326069582ab994::t_53aebe0860031a 98
+  human 98
+app/drivers/amazon/driver.go
+  s_326069582ab994::t_53aebe0860031a 1572,1574-1577
+  human 1573-1574
+command/harness/lifecycle/list_live_test.go
+  s_326069582ab994::t_53aebe0860031a 245-247
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_53aebe0860031a",
+          "lines": "98",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 1,
+          "hash": "human",
+          "lines": "98",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/amazon/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 5,
+          "added_lines": 5,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_53aebe0860031a",
+          "lines": "1572,1574-1577",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 2,
+          "hash": "human",
+          "lines": "1573-1574",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/amazon/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 3,
+          "added_lines": 3,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_53aebe0860031a",
+          "lines": "245-247",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/list_live_test.go"
+    }
+  ],
+  "base_commit_sha": "1983dbbc6425a89596ee57c2b9cab16d6ddb667a",
+  "branch": "DEL-11531-Delegate-3.x-VM-Stage-cleanup-panics-in-HandleDestroy-destroy.go-140-and-the-VM-is-not-deleted-local-clea",
+  "commit_sha": "f2b764f7e589ce6a20aea5ac8e4de23cebd6053a",
+  "commit_time": "2026-12-30T14:15:33+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.39",
+  "prompts": {
+    "human": {
+      "accepted_lines": 0,
+      "agent_id": null,
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 0,
+      "total_deletions": 3
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
