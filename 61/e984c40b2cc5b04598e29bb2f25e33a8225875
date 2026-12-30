@@ -1,0 +1,10 @@
+command/harness/lifecycle/list_live_test.go
+  s_326069582ab994::t_7f3cd22b58e559 1-139,164-259,261-306
+  s_326069582ab994::t_22860fc1f8c076 140-163,260
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "61e984c40b2cc5b04598e29bb2f25e33a8225875",
+  "prompts": {}
+}
