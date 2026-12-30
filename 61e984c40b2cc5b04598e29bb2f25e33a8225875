@@ -1,0 +1,38 @@
+command/harness/lifecycle/list_live_test.go
+  human 1-306
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 306,
+          "added_lines": 306,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "1-306",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/list_live_test.go"
+    }
+  ],
+  "base_commit_sha": "90b2f84d7af4c764ab91e7b550318e06e0449784",
+  "branch": "DEL-11531-Delegate-3.x-VM-Stage-cleanup-panics-in-HandleDestroy-destroy.go-140-and-the-VM-is-not-deleted-local-clea",
+  "commit_sha": "61e984c40b2cc5b04598e29bb2f25e33a8225875",
+  "commit_time": "2026-12-30T14:17:49+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.39",
+  "prompts": {
+    "human": {
+      "accepted_lines": 306,
+      "agent_id": null,
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 306,
+      "total_deletions": 0
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
