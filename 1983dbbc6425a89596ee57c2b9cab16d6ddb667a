@@ -1,0 +1,71 @@
+app/drivers/google/driver.go
+  s_326069582ab994::t_6667c6ae0bb67b 1873-1877,1880
+  human 1873-1876,1879
+app/drivers/google/list_test.go
+  s_326069582ab994::t_6667c6ae0bb67b 69,72,87,90-91,107-108
+  human 109
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 6,
+          "added_lines": 6,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_6667c6ae0bb67b",
+          "lines": "1873-1877,1880",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 5,
+          "hash": "human",
+          "lines": "1873-1876,1879",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/google/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 7,
+          "added_lines": 7,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_6667c6ae0bb67b",
+          "lines": "69,72,87,90-91,107-108",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 4,
+          "hash": "human",
+          "lines": "109",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/google/list_test.go"
+    }
+  ],
+  "base_commit_sha": "97da44b638fbd41bce900663c6c07e0ad1278da9",
+  "branch": "DEL-11531-Delegate-3.x-VM-Stage-cleanup-panics-in-HandleDestroy-destroy.go-140-and-the-VM-is-not-deleted-local-clea",
+  "commit_sha": "1983dbbc6425a89596ee57c2b9cab16d6ddb667a",
+  "commit_time": "2026-12-30T13:32:48+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.39",
+  "prompts": {
+    "human": {
+      "accepted_lines": 1,
+      "agent_id": null,
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 1,
+      "total_deletions": 9
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
