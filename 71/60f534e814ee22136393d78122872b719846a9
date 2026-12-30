@@ -1,0 +1,76 @@
+app/drivers/amazon/driver.go
+  h_16d1d38003f54d 9,1505-1591
+app/drivers/amazon/list_test.go
+  h_16d1d38003f54d 1-134
+app/drivers/anka/driver.go
+  h_16d1d38003f54d 35-41,127-131,240,242,247-249
+app/drivers/anka/list.go
+  h_16d1d38003f54d 1-168
+app/drivers/anka/list_test.go
+  h_16d1d38003f54d 1-152
+app/drivers/ankabuild/client.go
+  h_16d1d38003f54d 38
+app/drivers/ankabuild/driver.go
+  h_16d1d38003f54d 104
+app/drivers/ankabuild/list.go
+  h_16d1d38003f54d 1-80
+app/drivers/ankabuild/list_test.go
+  h_16d1d38003f54d 1-119
+app/drivers/azure/driver.go
+  h_16d1d38003f54d 521-593
+app/drivers/azure/list_test.go
+  h_16d1d38003f54d 1-186
+app/drivers/digitalocean/driver.go
+  h_16d1d38003f54d 7,9,131,484-606
+app/drivers/digitalocean/list_test.go
+  h_16d1d38003f54d 1-159
+app/drivers/distributed_manager_test.go
+  h_16d1d38003f54d 63-65,479-481
+app/drivers/google/driver.go
+  h_16d1d38003f54d 12,1835-1918
+app/drivers/google/list_test.go
+  h_16d1d38003f54d 1-127
+app/drivers/list.go
+  h_16d1d38003f54d 1-33
+app/drivers/list_test.go
+  h_16d1d38003f54d 1-43
+app/drivers/manager_extended_test.go
+  h_16d1d38003f54d 182,254-260
+app/drivers/nomad/driver.go
+  h_16d1d38003f54d 207-209
+app/drivers/nomad/list.go
+  h_16d1d38003f54d 1-131
+app/drivers/nomad/list_test.go
+  h_16d1d38003f54d 1-228
+app/drivers/noop/driver.go
+  h_16d1d38003f54d 105-112
+app/drivers/orka/client.go
+  h_16d1d38003f54d 91-99,158,202-213
+app/drivers/orka/driver.go
+  h_16d1d38003f54d 163,256-257,260-262,266-268
+app/drivers/orka/driver_test.go
+  h_16d1d38003f54d 21,25-31,597,607
+app/drivers/orka/list.go
+  h_16d1d38003f54d 1-69
+app/drivers/orka/list_test.go
+  h_16d1d38003f54d 1-127
+app/drivers/pool.go
+  h_16d1d38003f54d 144-150
+app/drivers/vmfusion/driver.go
+  h_16d1d38003f54d 157-161,276-277,282-284
+app/drivers/vmfusion/list.go
+  h_16d1d38003f54d 1-105
+app/drivers/vmfusion/list_test.go
+  h_16d1d38003f54d 1-137
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "7160f534e814ee22136393d78122872b719846a9",
+  "prompts": {},
+  "humans": {
+    "h_16d1d38003f54d": {
+      "author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>"
+    }
+  }
+}
