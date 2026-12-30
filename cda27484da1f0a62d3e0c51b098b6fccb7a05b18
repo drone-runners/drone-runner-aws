@@ -1,0 +1,686 @@
+app/drivers/azure/list_test.go
+  s_326069582ab994::t_22c3534f73550e 29-34,37-39,46,49-60,76-77,79,87,103-104,106-108,111-112,114,116,138,154-155,176-177
+  human 1-28,35-36,40-45,47-48,61-75,78,80-86,88-102,105,109-110,113,115,117-137,139-153,156-175,178-186
+app/drivers/ankabuild/list_test.go
+  s_326069582ab994::t_459a2267127fbd 1-119
+app/drivers/digitalocean/driver.go
+  s_326069582ab994::t_1f80f86b6b956d 7,9,131,484-605
+  human 606
+app/drivers/orka/driver.go
+  s_326069582ab994::t_3874b2d2421f0d 163,256-257,260-262,266-267
+  human 268
+app/drivers/google/list_test.go
+  s_326069582ab994::t_e94fe1b53870f8 11,94
+  s_326069582ab994::t_35ba9b10df9408 1-10,12-93,95-121
+app/drivers/ankabuild/driver.go
+  s_326069582ab994::t_05894135699eb8 104
+app/drivers/anka/driver.go
+  s_326069582ab994::t_5883f12111dc06 35-36,39-41,127-131,240,242,247-248
+  human 37-38,249
+app/drivers/digitalocean/list_test.go
+  s_326069582ab994::t_2b8313638a86b8 1-57,59-159
+  human 58
+app/drivers/nomad/list.go
+  s_326069582ab994::t_39c5b406894cde 1-50,52-53,68-77,93-131
+  s_326069582ab994::t_21eced90ba36e6 57-59,87-92
+  s_326069582ab994::t_e2e36394c9ed3a 51,54-56,60-67,78-86
+app/drivers/list.go
+  s_326069582ab994::t_899bd93f17cc90 1-33
+app/drivers/ankabuild/list.go
+  s_326069582ab994::t_05894135699eb8 1-80
+app/drivers/vmfusion/list_test.go
+  s_326069582ab994::t_903d115c0c4dfe 21
+  s_326069582ab994::t_421763f136c81c 1-8,10-20,22-52,54-71,73-137
+  human 9,53,72
+app/drivers/nomad/list_test.go
+  s_326069582ab994::t_21eced90ba36e6 137-139,199-217
+  s_326069582ab994::t_e2e36394c9ed3a 174-198,218-220
+  human 1-136,140-173,221-228
+app/drivers/pool.go
+  s_326069582ab994::t_94093bc8bc8d09 144-150
+app/drivers/anka/list_test.go
+  s_326069582ab994::t_421763f136c81c 1-152
+app/drivers/orka/driver_test.go
+  s_326069582ab994::t_3874b2d2421f0d 21,25-31,597,607
+  human 589,599
+app/drivers/noop/driver.go
+  s_326069582ab994::t_565efd71e388f2 105-112
+app/drivers/google/driver.go
+  s_326069582ab994::t_80911e863a7e29 1835-1909
+  s_326069582ab994::t_b3a835373b8599 12
+app/drivers/orka/client.go
+  s_326069582ab994::t_3874b2d2421f0d 91-94,97-99,158,202-211
+  human 95-96,212-213
+app/drivers/list_test.go
+  s_326069582ab994::t_88722acc56dde6 1-43
+app/drivers/anka/list.go
+  s_326069582ab994::t_72e15166da8693 73-79,81,121
+  a4198917-be69-462d-b4df-f3a3da70eb32 1-22,25-30,33-39,41-44,46-54,56,60,62-63,65-72,82-84,87-88,91-92,94-96,98-100,102-103,109-115,117-120,122-140,142-144,149-153,158-159,161-168
+  s_326069582ab994::t_3bd0b164919f28 23-24,31-32,40,45,55,57-59,61,64,80,85-86,89-90,93,97,101,104-108,116,141,145-148,154-157,160
+app/drivers/distributed_manager_test.go
+  s_326069582ab994::t_565efd71e388f2 63-65,479-480
+  human 481
+app/drivers/nomad/driver.go
+  s_326069582ab994::t_39c5b406894cde 207-209
+app/drivers/orka/list.go
+  s_326069582ab994::t_01c40a86759ee8 1-69
+app/drivers/orka/list_test.go
+  s_326069582ab994::t_22c3534f73550e 1-127
+app/drivers/ankabuild/client.go
+  s_326069582ab994::t_05894135699eb8 38
+app/drivers/azure/driver.go
+  a4198917-be69-462d-b4df-f3a3da70eb32 521-593
+app/drivers/manager_extended_test.go
+  s_326069582ab994::t_3923571dd051c7 182,254-258
+  human 259-260
+app/drivers/vmfusion/driver.go
+  human 157-161,276-277,282-284
+app/drivers/vmfusion/list.go
+  human 1-105
+app/drivers/amazon/list_test.go
+  human 1-134
+app/drivers/amazon/driver.go
+  human 9,1505-1588
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 40,
+          "added_lines": 40,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_22c3534f73550e",
+          "lines": "29-34,37-39,46,49-60,76-77,79,87,103-104,106-108,111-112,114,116,138,154-155,176-177",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 146,
+          "added_lines": 146,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "1-28,35-36,40-45,47-48,61-75,78,80-86,88-102,105,109-110,113,115,117-137,139-153,156-175,178-186",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/azure/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 119,
+          "added_lines": 119,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_459a2267127fbd",
+          "lines": "1-119",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ankabuild/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 125,
+          "added_lines": 125,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_1f80f86b6b956d",
+          "lines": "7,9,131,484-605",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 1,
+          "hash": "human",
+          "lines": "606",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/digitalocean/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 8,
+          "added_lines": 8,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_3874b2d2421f0d",
+          "lines": "163,256-257,260-262,266-267",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 5,
+          "hash": "human",
+          "lines": "268",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/orka/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 2,
+          "added_lines": 2,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_e94fe1b53870f8",
+          "lines": "11,94",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 119,
+          "added_lines": 119,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_35ba9b10df9408",
+          "lines": "1-10,12-93,95-121",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/google/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_05894135699eb8",
+          "lines": "104",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ankabuild/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 14,
+          "added_lines": 14,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_5883f12111dc06",
+          "lines": "35-36,39-41,127-131,240,242,247-248",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 3,
+          "added_lines": 3,
+          "deleted_lines": 3,
+          "hash": "human",
+          "lines": "37-38,249",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/anka/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 158,
+          "added_lines": 158,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_2b8313638a86b8",
+          "lines": "1-57,59-159",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "58",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/digitalocean/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 101,
+          "added_lines": 101,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_39c5b406894cde",
+          "lines": "1-50,52-53,68-77,93-131",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 9,
+          "added_lines": 9,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_21eced90ba36e6",
+          "lines": "57-59,87-92",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 21,
+          "added_lines": 21,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_e2e36394c9ed3a",
+          "lines": "51,54-56,60-67,78-86",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/nomad/list.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 33,
+          "added_lines": 33,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_899bd93f17cc90",
+          "lines": "1-33",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/list.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 80,
+          "added_lines": 80,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_05894135699eb8",
+          "lines": "1-80",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ankabuild/list.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_903d115c0c4dfe",
+          "lines": "21",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 133,
+          "added_lines": 133,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_421763f136c81c",
+          "lines": "1-8,10-20,22-52,54-71,73-137",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 3,
+          "added_lines": 3,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "9,53,72",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/vmfusion/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 22,
+          "added_lines": 22,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_21eced90ba36e6",
+          "lines": "137-139,199-217",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 28,
+          "added_lines": 28,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_e2e36394c9ed3a",
+          "lines": "174-198,218-220",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 178,
+          "added_lines": 178,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "1-136,140-173,221-228",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/nomad/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 7,
+          "added_lines": 7,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_94093bc8bc8d09",
+          "lines": "144-150",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/pool.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 152,
+          "added_lines": 152,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_421763f136c81c",
+          "lines": "1-152",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/anka/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 10,
+          "added_lines": 10,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_3874b2d2421f0d",
+          "lines": "21,25-31,597,607",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 0,
+          "added_lines": 0,
+          "deleted_lines": 2,
+          "hash": "human",
+          "lines": "589,599",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/orka/driver_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 8,
+          "added_lines": 8,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_565efd71e388f2",
+          "lines": "105-112",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/noop/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 75,
+          "added_lines": 75,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_80911e863a7e29",
+          "lines": "1835-1909",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_b3a835373b8599",
+          "lines": "12",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/google/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 18,
+          "added_lines": 18,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_3874b2d2421f0d",
+          "lines": "91-94,97-99,158,202-211",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 4,
+          "added_lines": 4,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "95-96,212-213",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/orka/client.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 43,
+          "added_lines": 43,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_88722acc56dde6",
+          "lines": "1-43",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 9,
+          "added_lines": 9,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_72e15166da8693",
+          "lines": "73-79,81,121",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 123,
+          "added_lines": 149,
+          "deleted_lines": 7,
+          "hash": "a4198917-be69-462d-b4df-f3a3da70eb32",
+          "lines": "1-22,25-30,33-39,41-44,46-54,56,60,62-63,65-72,82-84,87-88,91-92,94-96,98-100,102-103,109-115,117-120,122-140,142-144,149-153,158-159,161-168",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 36,
+          "added_lines": 36,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_3bd0b164919f28",
+          "lines": "23-24,31-32,40,45,55,57-59,61,64,80,85-86,89-90,93,97,101,104-108,116,141,145-148,154-157,160",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/anka/list.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 5,
+          "added_lines": 5,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_565efd71e388f2",
+          "lines": "63-65,479-480",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "481",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/distributed_manager_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 3,
+          "added_lines": 3,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_39c5b406894cde",
+          "lines": "207-209",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/nomad/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 69,
+          "added_lines": 69,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_01c40a86759ee8",
+          "lines": "1-69",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/orka/list.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 127,
+          "added_lines": 127,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_22c3534f73550e",
+          "lines": "1-127",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/orka/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 1,
+          "added_lines": 1,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_05894135699eb8",
+          "lines": "38",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/ankabuild/client.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 73,
+          "added_lines": 73,
+          "deleted_lines": 4,
+          "hash": "a4198917-be69-462d-b4df-f3a3da70eb32",
+          "lines": "521-593",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/azure/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 6,
+          "added_lines": 6,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_3923571dd051c7",
+          "lines": "182,254-258",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 2,
+          "added_lines": 2,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "259-260",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/manager_extended_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 10,
+          "added_lines": 10,
+          "deleted_lines": 2,
+          "hash": "human",
+          "lines": "157-161,276-277,282-284",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/vmfusion/driver.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 105,
+          "added_lines": 105,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "1-105",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/vmfusion/list.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 134,
+          "added_lines": 134,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "1-134",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/amazon/list_test.go"
+    },
+    {
+      "entries": [
+        {
+          "accepted_lines": 85,
+          "added_lines": 85,
+          "deleted_lines": 0,
+          "hash": "human",
+          "lines": "9,1505-1588",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "app/drivers/amazon/driver.go"
+    }
+  ],
+  "base_commit_sha": "3816640fcda5ebc1ad995df1a9c0515cca796f90",
+  "branch": "DEL-11531-Delegate-3.x-VM-Stage-cleanup-panics-in-HandleDestroy-destroy.go-140-and-the-VM-is-not-deleted-local-clea",
+  "commit_sha": "cda27484da1f0a62d3e0c51b098b6fccb7a05b18",
+  "commit_time": "2026-12-30T12:51:52+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.39",
+  "prompts": {
+    "a4198917-be69-462d-b4df-f3a3da70eb32": {
+      "accepted_lines": 196,
+      "agent_id": {
+        "id": "a4198917-be69-462d-b4df-f3a3da70eb32",
+        "model": "claude-opus-5-5",
+        "tool": "claude"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 222,
+      "total_deletions": 11
+    },
+    "human": {
+      "accepted_lines": 674,
+      "agent_id": null,
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "overriden_lines": 0,
+      "total_additions": 674,
+      "total_deletions": 13
+    }
+  },
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
