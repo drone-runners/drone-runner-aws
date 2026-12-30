@@ -204,6 +204,9 @@ func (p *config) createAndRunResourceJob(ctx context.Context, opts *types.Instan
 		}
 		resourceJob, resourceJobID = p.resourceJob(cpus, memGB, p.virtualizer.GetMachineFrequency(), vm, class, vmImageConfig, health)
 	}
+	// The resource job lives as long as the VM, so its meta carries the VM's
+	// identity labels and is what List matches on.
+	resourceJob.Meta = resourceJobMeta(opts.VMLabels)
 
 	logr := logger.FromContext(ctx).WithField("vm", vm).WithField("node_class", class).WithField("resource_job_id", resourceJobID)
 	logr.Infoln("scheduler: finding a node which has available resources ... ")

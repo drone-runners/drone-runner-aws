@@ -60,6 +60,9 @@ func (m *mockDriver) SetTags(ctx context.Context, instance *types.Instance, tags
 func (m *mockDriver) SetLabels(ctx context.Context, instance *types.Instance, labels map[string]string) error {
 	return nil
 }
+func (m *mockDriver) List(context.Context, map[string]string) ([]*types.Instance, error) {
+	return nil, nil
+}
 func (m *mockDriver) RootDir() string {
 	return "/tmp"
 }
@@ -472,6 +475,9 @@ func (g *googleMockDriver) SetTags(context.Context, *types.Instance, map[string]
 }
 func (g *googleMockDriver) SetLabels(context.Context, *types.Instance, map[string]string) error {
 	return nil
+}
+func (g *googleMockDriver) List(context.Context, map[string]string) ([]*types.Instance, error) {
+	return nil, nil
 }
 func (g *googleMockDriver) RootDir() string    { return "/tmp" }
 func (g *googleMockDriver) DriverName() string { return "google" }

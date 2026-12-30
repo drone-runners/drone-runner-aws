@@ -141,6 +141,13 @@ type Driver interface {
 	Start(ctx context.Context, instance *types.Instance, poolName string) (ipAddress string, err error)
 	SetTags(context.Context, *types.Instance, map[string]string) error
 	SetLabels(context.Context, *types.Instance, map[string]string) error
+	// List returns the instances this driver manages whose provider-side labels
+	// (tags, metadata) contain every key/value pair in labels. labels must not be
+	// empty (ErrListFilterRequired). Each returned instance carries at least ID,
+	// Name, Provider, Started (creation time, unix seconds) and Labels (JSON of
+	// the provider-side labels), plus Zone/Region where the provider needs them
+	// for Destroy, so the result can be passed straight to Destroy.
+	List(ctx context.Context, labels map[string]string) ([]*types.Instance, error)
 	Ping(ctx context.Context) error
 	// Logs returns the console logs for the instance.
 	Logs(ctx context.Context, instanceID string) (string, error)

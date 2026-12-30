@@ -35,6 +35,7 @@ type createVMParams struct {
 	GroupID                string    `json:"group_id,omitempty"`
 	Priority               string    `json:"priority,omitempty"`
 	Tag                    string    `json:"tag,omitempty"`
+	ExternalID             string    `json:"external_id,omitempty"`
 	Disk                   *diskSize `json:"disk,omitempty"`
 }
 

@@ -179,6 +179,7 @@ type flexibleMockDriver struct {
 	StartFunc                     func(ctx context.Context, instance *types.Instance, poolName string) (string, error)
 	SetTagsFunc                   func(ctx context.Context, instance *types.Instance, tags map[string]string) error
 	SetLabelsFunc                 func(ctx context.Context, instance *types.Instance, labels map[string]string) error
+	ListFunc                      func(ctx context.Context, labels map[string]string) ([]*types.Instance, error)
 	PingFunc                      func(ctx context.Context) error
 	LogsFunc                      func(ctx context.Context, instanceID string) (string, error)
 	GetFullyQualifiedImageFunc    func(ctx context.Context, config *types.VMImageConfig) (string, error)
@@ -248,6 +249,13 @@ func (m *flexibleMockDriver) SetLabels(ctx context.Context, instance *types.Inst
 		return m.SetLabelsFunc(ctx, instance, labels)
 	}
 	return nil
+}
+
+func (m *flexibleMockDriver) List(ctx context.Context, labels map[string]string) ([]*types.Instance, error) {
+	if m.ListFunc != nil {
+		return m.ListFunc(ctx, labels)
+	}
+	return nil, nil
 }
 
 func (m *flexibleMockDriver) Ping(ctx context.Context) error {

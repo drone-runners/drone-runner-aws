@@ -518,3 +518,76 @@ func (c *config) mapToInstance(vm *armcompute.VirtualMachinesClientCreateOrUpdat
 		Port:         lehelper.LiteEnginePort,
 	}
 }
+
+// List returns VMs in the configured resource group whose tags contain every
+// key/value pair in labels. Azure has no server-side tag filter on the VM
+// list API, so matching is done client-side. An empty filter is rejected.
+func (c *config) List(ctx context.Context, labels map[string]string) ([]*types.Instance, error) {
+	if len(labels) == 0 {
+		return nil, drivers.ErrListFilterRequired
+	}
+	resourceGroup := c.resourceGroupName
+	if resourceGroup == "" {
+		resourceGroup = defaultResourceGroup
+	}
+
+	var out []*types.Instance
+	pager := c.service.NewListPager(resourceGroup, nil)
+	for pager.More() {
+		page, err := pager.NextPage(ctx)
+		if err != nil {
+			return nil, fmt.Errorf("azure: list virtual machines: %w", err)
+		}
+		for _, vm := range page.Value {
+			if vm == nil || vm.Name == nil {
+				continue
+			}
+			tags := azureTagMap(vm.Tags)
+			if !drivers.MatchLabels(tags, labels) {
+				continue
+			}
+			out = append(out, c.listedInstance(vm, tags))
+		}
+	}
+	return out, nil
+}
+
+func azureTagMap(tags map[string]*string) map[string]string {
+	m := make(map[string]string, len(tags))
+	for k, v := range tags {
+		if v != nil {
+			m[k] = *v
+		}
+	}
+	return m
+}
+
+// listedInstance maps a listed VM to an Instance usable by Destroy, which
+// keys every resource off the VM name stored in ID.
+func (c *config) listedInstance(vm *armcompute.VirtualMachine, tags map[string]string) *types.Instance {
+	inst := &types.Instance{
+		ID:       *vm.Name,
+		Name:     *vm.Name,
+		Provider: types.Azure,
+		Image:    c.offer,
+		Zone:     c.Zones(),
+		Size:     c.size,
+		Labels:   drivers.MarshalListLabels(tags),
+		Port:     lehelper.LiteEnginePort,
+	}
+	if vm.Location != nil {
+		inst.Region = *vm.Location
+	}
+	if len(vm.Zones) > 0 && vm.Zones[0] != nil {
+		inst.Zone = *vm.Zones[0]
+	}
+	if p := vm.Properties; p != nil {
+		if p.HardwareProfile != nil && p.HardwareProfile.VMSize != nil {
+			inst.Size = string(*p.HardwareProfile.VMSize)
+		}
+		if p.TimeCreated != nil {
+			inst.Started = p.TimeCreated.Unix()
+		}
+	}
+	return inst
+}

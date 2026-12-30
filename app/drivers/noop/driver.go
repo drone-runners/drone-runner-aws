@@ -102,6 +102,14 @@ func (p *config) SetLabels(context.Context, *types.Instance, map[string]string) 
 	return nil
 }
 
+// List returns nothing: the noop driver creates no real instances.
+func (p *config) List(_ context.Context, labels map[string]string) ([]*types.Instance, error) {
+	if len(labels) == 0 {
+		return nil, drivers.ErrListFilterRequired
+	}
+	return nil, nil
+}
+
 func (p *config) Ping(_ context.Context) error {
 	return nil
 }

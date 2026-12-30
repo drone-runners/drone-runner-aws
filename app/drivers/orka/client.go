@@ -88,6 +88,15 @@ type getVMResponse struct {
 	Status         string `json:"status"`
 	Type           string `json:"type"`
 	VNC            int    `json:"vnc"`
+	// CustomMetadata is not part of the documented v1.OrkaVMResponseModel; it is decoded only if
+	// the controller echoes back the customMetadata the VM was deployed with. List relies on it to
+	// recover the labels Create stored there (see labelMetadataPrefix).
+	CustomMetadata map[string]string `json:"customMetadata,omitempty"`
+}
+
+// listVMsResponse mirrors the list envelope returned by GET /api/v1/namespaces/{ns}/vms.
+type listVMsResponse struct {
+	Items []getVMResponse `json:"items"`
 }
 
 // statusModel mirrors v1.Status, the Kubernetes-style error body Orka returns on 4xx responses.
@@ -146,6 +155,7 @@ type Client interface {
 	Version(ctx context.Context) (*versionResponse, error)
 	DeployVM(ctx context.Context, namespace string, req *deployVMRequest) (*deployVMResponse, error)
 	GetVM(ctx context.Context, namespace, name string) (*getVMResponse, error)
+	ListVMs(ctx context.Context, namespace string) ([]getVMResponse, error)
 	DeleteVM(ctx context.Context, namespace, name string) error
 }
 
@@ -187,6 +197,18 @@ func (c *client) GetVM(ctx context.Context, namespace, name string) (*getVMRespo
 	uri := fmt.Sprintf(pathVM, c.addr, namespace, name)
 	err := c.get(ctx, uri, out)
 	return out, err
+}
+
+// ListVMs returns every VM in namespace. Orka's list endpoint is not paginated.
+func (c *client) ListVMs(ctx context.Context, namespace string) ([]getVMResponse, error) {
+	ctx, cancel := context.WithTimeout(ctx, defaultRequestTimeout)
+	defer cancel()
+	out := new(listVMsResponse)
+	uri := fmt.Sprintf(pathVMs, c.addr, namespace)
+	if err := c.get(ctx, uri, out); err != nil {
+		return nil, err
+	}
+	return out.Items, nil
 }
 
 func (c *client) DeleteVM(ctx context.Context, namespace, name string) error {
