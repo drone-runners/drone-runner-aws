@@ -1,0 +1,38 @@
+command/harness/lifecycle/list_live_test.go
+  s_326069582ab994::t_7f3cd22b58e559 1-139,164-256,258-303
+  s_326069582ab994::t_22860fc1f8c076 140-163,257
+---
+{
+  "attestations": [
+    {
+      "entries": [
+        {
+          "accepted_lines": 278,
+          "added_lines": 278,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_7f3cd22b58e559",
+          "lines": "1-139,164-256,258-303",
+          "overridden_lines": 0
+        },
+        {
+          "accepted_lines": 25,
+          "added_lines": 25,
+          "deleted_lines": 0,
+          "hash": "s_326069582ab994::t_22860fc1f8c076",
+          "lines": "140-163,257",
+          "overridden_lines": 0
+        }
+      ],
+      "file": "command/harness/lifecycle/list_live_test.go"
+    }
+  ],
+  "base_commit_sha": "cda27484da1f0a62d3e0c51b098b6fccb7a05b18",
+  "branch": "DEL-11531-Delegate-3.x-VM-Stage-cleanup-panics-in-HandleDestroy-destroy.go-140-and-the-VM-is-not-deleted-local-clea",
+  "commit_sha": "717a7e28098859394f7337a679c27aa56dff7e85",
+  "commit_time": "2026-12-30T12:54:40+05:30",
+  "commit_type": "direct_commit",
+  "harness_aidlc_version": "1.4.39",
+  "prompts": {},
+  "repo": "https://github.com/drone-runners/drone-runner-aws",
+  "schema_version": "authorship/3.0.0"
+}
