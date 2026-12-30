@@ -1,0 +1,26 @@
+command/harness/lifecycle/list_live_test.go
+  s_326069582ab994::t_53aebe0860031a 245-247
+app/drivers/amazon/list_test.go
+  s_326069582ab994::t_53aebe0860031a 98
+app/drivers/amazon/driver.go
+  s_326069582ab994::t_53aebe0860031a 1572,1574-1577
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "f2b764f7e589ce6a20aea5ac8e4de23cebd6053a",
+  "prompts": {
+    "326069582ab99434": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a4198917-be69-462d-b4df-f3a3da70eb32",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rishikesh Chaudhary <rishikesh.chaudhary@harness.io>",
+      "total_additions": 9,
+      "total_deletions": 3,
+      "accepted_lines": 0,
+      "overriden_lines": 0
+    }
+  }
+}
